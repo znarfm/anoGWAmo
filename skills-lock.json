@@ -1,31 +1,10 @@
 {
   "skills": {
-    "animate": {
-      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
-      "computedHash": "5aaabe90aed10d2d3b0863e55aa97771454848e14ec9b6963923332facb06f5f",
-      "skillPath": "skills/animate/SKILL.md",
-      "source": "emilkowalski/skills",
-      "sourceType": "github"
-    },
     "browser-extension-builder": {
       "commit": "2c1b87b3dadfb3812e0b2b2f3d61d88e0a066b72",
       "computedHash": "7ce9726eeba23ffcbd3e2f564536dc6fd8469ab956b6ec19884ed8b1fc32de61",
       "skillPath": "skills/browser-extension-builder/SKILL.md",
       "source": "sickn33/agentic-awesome-skills",
-      "sourceType": "github"
-    },
-    "emil-design-eng": {
-      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
-      "computedHash": "04a0079d8c7ffa2223872da7ec4422608ceefa5e07b714355ed9b7000c028b3d",
-      "skillPath": "skills/emil-design-eng/SKILL.md",
-      "source": "emilkowalski/skills",
-      "sourceType": "github"
-    },
-    "impeccable": {
-      "commit": "637e3adaa1adc72a38bbb80c82e1f200f239ceec",
-      "computedHash": "b8aa2b17eacffd2d44122e1fe104c456d1998e3a8272a8ad33329980e9b2113a",
-      "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "source": "pbakaus/impeccable",
       "sourceType": "github"
     }
   },
