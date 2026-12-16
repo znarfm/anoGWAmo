@@ -171,7 +171,12 @@ a {
 	padding: 4px 10px;
 	border-radius: 20px;
 	border: 1px solid rgba(255, 255, 255, 0.2);
-	transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+	transition:
+		background-color 150ms ease,
+		color 150ms ease,
+		border-color 150ms ease,
+		box-shadow 150ms ease,
+		transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 	font-family: inherit;
 	display: flex;
 	align-items: center;
@@ -216,7 +221,7 @@ a {
 	text-align: center;
 	padding: 16px 0 24px;
 	margin-bottom: 20px;
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+	animation: puploadStagger 280ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
 .pup-gwa-score {
@@ -253,11 +258,6 @@ a {
 	font-size: 13px;
 	font-weight: 600;
 	letter-spacing: 0.5px;
-	transition: transform 0.2s;
-}
-
-.pup-status:hover {
-	transform: translateY(-2px);
 }
 
 .status-honor {
@@ -286,7 +286,7 @@ a {
 /* Honors Table */
 .pup-honors-table {
 	margin-bottom: 20px;
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s forwards;
+	animation: puploadStagger 280ms cubic-bezier(0.23, 1, 0.32, 1) 40ms forwards;
 	opacity: 0;
 }
 
@@ -340,14 +340,13 @@ a {
 	border-radius: 10px;
 	overflow: hidden;
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s forwards;
+	animation: puploadStagger 280ms cubic-bezier(0.23, 1, 0.32, 1) 80ms forwards;
 	opacity: 0;
-	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	transition: box-shadow 200ms ease;
 }
 
 .pup-section:hover {
 	box-shadow: 0 8px 24px rgba(74, 4, 4, 0.05);
-	transform: translateY(-1px);
 }
 
 .pup-section > summary {
@@ -380,7 +379,7 @@ a {
 	float: right;
 	font-size: 14px;
 	color: var(--pup-text-muted-sm);
-	transition: transform 0.2s;
+	transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .pup-section[open] > summary::after {
 	transform: rotate(90deg);
@@ -517,7 +516,7 @@ a {
 	color: var(--pup-text-muted-sm);
 	line-height: 1.6;
 	font-style: italic;
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s forwards;
+	animation: puploadStagger 280ms cubic-bezier(0.23, 1, 0.32, 1) 120ms forwards;
 	opacity: 0;
 	text-align: center;
 }
@@ -549,7 +548,9 @@ a {
 	padding: 4px 12px;
 	border-radius: 16px;
 	cursor: pointer;
-	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	transition:
+		background-color 150ms ease,
+		color 150ms ease;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
 }
@@ -584,7 +585,7 @@ a {
 #pup-gwa-chart-wrapper {
 	width: 100%;
 	margin-bottom: 24px;
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+	animation: puploadStagger 280ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
 #pup-gwa-chart-wrapper[hidden] {
@@ -604,7 +605,12 @@ a {
 		"Noto Color Emoji";
 	font-weight: 600;
 	cursor: pointer;
-	transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+	transition:
+		background-color 150ms ease,
+		color 150ms ease,
+		border-color 150ms ease,
+		box-shadow 150ms ease,
+		transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 	margin-top: 8px;
 }
 .pup-sync-btn:hover {
@@ -638,7 +644,7 @@ a {
 	border-radius: 10px;
 	padding: 16px;
 	margin-bottom: 20px;
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s forwards;
+	animation: puploadStagger 280ms cubic-bezier(0.23, 1, 0.32, 1) 60ms forwards;
 	opacity: 0;
 }
 
@@ -731,7 +737,7 @@ a {
 	padding: 18px;
 	margin-bottom: 20px;
 	text-align: center;
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s forwards;
+	animation: puploadStagger 280ms cubic-bezier(0.23, 1, 0.32, 1) 80ms forwards;
 	opacity: 0;
 }
 .pup-simulator-text {
@@ -816,7 +822,7 @@ a {
 	padding: 12px 16px;
 	margin-bottom: 16px;
 	color: var(--pup-status-disq-text);
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+	animation: puploadStagger 280ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
 .pup-disq-alert strong {
@@ -844,7 +850,7 @@ a {
 	padding: 20px 24px;
 	margin-bottom: 24px;
 	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+	animation: puploadStagger 280ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
 .pup-fallback-header {
@@ -906,7 +912,12 @@ a {
 	font-size: 12px;
 	font-weight: 600;
 	text-decoration: none;
-	transition: all 0.2s ease;
+	transition:
+		background-color 150ms ease,
+		color 150ms ease,
+		border-color 150ms ease,
+		box-shadow 150ms ease,
+		transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .pup-report-btn:hover {
@@ -914,4 +925,25 @@ a {
 	color: var(--pup-tag-warn-text);
 	border-color: var(--pup-tag-warn-text);
 	text-decoration: none;
+}
+
+.pup-export-btn:active,
+.pup-header-icon-btn:active,
+.pup-gwa-toggle:active,
+.pup-sync-btn:active,
+.pup-report-btn:active {
+	transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[class*="pup-"] {
+		animation-duration: 1ms !important;
+		transition-duration: 1ms !important;
+	}
+}
+
+.pup-gwa-logo {
+	vertical-align: -4px;
+	margin-right: 8px;
+	border-radius: 4px;
 }

@@ -35,6 +35,7 @@
 			"resources": [
 				"report/report.html",
 				"report/report.js",
+				"icons/icon48.png",
 				"css/fonts.css",
 				"files/*"
 			],

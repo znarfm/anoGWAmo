@@ -19,6 +19,8 @@
 	--pup-status-honey-text: #1b5e20;
 
 	--pup-metallic-gold: #c5a059;
+
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -76,22 +78,41 @@ body::before {
 	z-index: 1;
 }
 
+/* Entrance runs once per popup open (#app.intro); re-renders stay instant. */
 @keyframes puploadStagger {
-	0% {
+	from {
 		opacity: 0;
-		transform: translateY(12px);
+		transform: translateY(8px);
 	}
-	100% {
-		opacity: 1;
-		transform: translateY(0);
-	}
+}
+
+.intro
+	:is(
+		.empty-state,
+		.main-card,
+		.status-card,
+		.planner-targets,
+		.last-sync,
+		.actions,
+		.planner-list
+	) {
+	animation: puploadStagger 280ms var(--ease-out) backwards;
+}
+
+.intro :is(.status-card, .planner-targets) {
+	animation-delay: 40ms;
+}
+.intro :is(.last-sync, .planner-list) {
+	animation-delay: 80ms;
+}
+.intro .actions {
+	animation-delay: 120ms;
 }
 
 /* Empty State */
 .empty-state {
 	text-align: center;
 	padding: 40px 24px;
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
 .logo {
@@ -160,24 +181,26 @@ a:active {
 	font-size: 13px;
 	text-decoration: none;
 	opacity: 0.7;
-	transition:
-		opacity 0.2s ease,
-		transform 0.2s ease;
+	transition: opacity 150ms ease;
 	display: inline-flex;
 	align-items: center;
 	margin-left: 2px;
 	line-height: 1;
 }
 
-.popup-bug-btn:hover {
-	opacity: 1;
-	transform: scale(1.2);
-	text-decoration: none;
+@media (hover: hover) and (pointer: fine) {
+	.popup-bug-btn:hover {
+		opacity: 1;
+		text-decoration: none;
+	}
 }
 
-.logo-emoji {
-	font-size: 20px;
-	line-height: 1;
+.popup-bug-btn:active {
+	transform: scale(0.9);
+}
+
+.logo-icon {
+	border-radius: 4px;
 }
 
 .title {
@@ -212,10 +235,20 @@ a:active {
 	text-transform: uppercase;
 	letter-spacing: 0.6px;
 	white-space: nowrap;
+	transition:
+		background-color 150ms ease,
+		color 150ms ease,
+		transform 160ms var(--ease-out);
 }
 
-.mode-btn:hover {
-	color: white;
+@media (hover: hover) and (pointer: fine) {
+	.mode-btn:hover {
+		color: white;
+	}
+
+	.mode-btn.active:hover {
+		color: var(--pup-header-bg);
+	}
 }
 
 .mode-btn.active {
@@ -236,7 +269,6 @@ a:active {
 	padding: 32px 20px 24px;
 	background: var(--pup-surface);
 	border-bottom: 1px solid var(--pup-card-border);
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
 .gwa-score {
@@ -280,8 +312,6 @@ a:active {
 	border: 1px solid var(--pup-card-border);
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
 	letter-spacing: 0.5px;
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s forwards;
-	opacity: 0;
 }
 
 .status-icon {
@@ -294,14 +324,10 @@ a:active {
 	text-align: center;
 	margin-bottom: 16px;
 	font-style: italic;
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s forwards;
-	opacity: 0;
 }
 
 .actions {
 	padding: 0 20px 20px;
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s forwards;
-	opacity: 0;
 }
 
 .actions-buttons {
@@ -318,13 +344,22 @@ button {
 	border-radius: 8px;
 	font-weight: 700;
 	cursor: pointer;
-	transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+	transition:
+		transform 160ms var(--ease-out),
+		box-shadow 160ms ease,
+		border-color 160ms ease;
 	letter-spacing: 0.5px;
 }
 
-button:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 6px 16px rgba(74, 4, 4, 0.15);
+button:active {
+	transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.btn-primary:hover,
+	.btn-secondary:hover {
+		box-shadow: 0 6px 16px rgba(74, 4, 4, 0.15);
+	}
 }
 
 .btn-primary {
@@ -340,9 +375,11 @@ button:hover {
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
 }
 
-.btn-secondary:hover {
-	border-color: var(--pup-metallic-gold);
-	box-shadow: 0 6px 16px rgba(197, 160, 89, 0.15);
+@media (hover: hover) and (pointer: fine) {
+	.btn-secondary:hover {
+		border-color: var(--pup-metallic-gold);
+		box-shadow: 0 6px 16px rgba(197, 160, 89, 0.15);
+	}
 }
 
 /* Planner Specifics */
@@ -356,8 +393,6 @@ button:hover {
 	grid-template-columns: repeat(3, 1fr);
 	gap: 6px;
 	padding: 0 20px 14px;
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s forwards;
-	opacity: 0;
 }
 
 .pl-target-card {
@@ -411,7 +446,7 @@ button:hover {
 	font-family: "Outfit", sans-serif;
 	font-size: 11px;
 	cursor: pointer;
-	transition: border-color 0.2s;
+	transition: border-color 150ms ease;
 	outline: none;
 }
 
@@ -433,8 +468,6 @@ button:focus-visible,
 	gap: 10px;
 	max-height: 240px;
 	overflow-y: auto;
-	animation: puploadStagger 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s forwards;
-	opacity: 0;
 }
 
 .planner-list::-webkit-scrollbar {
@@ -532,4 +565,15 @@ button:focus-visible,
 	color: var(--pup-text-muted-sm);
 	font-weight: 600;
 	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.intro * {
+		animation-name: none !important;
+	}
+
+	button:active,
+	.popup-bug-btn:active {
+		transform: none;
+	}
 }

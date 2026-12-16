@@ -10,6 +10,7 @@ import { honorColor, honorFor } from "../src/core/utils.js";
 import GWAChart from "../src/gwa-chart.js";
 
 let renderSeq = 0;
+let hasRendered = false;
 
 async function render() {
 	const currentSeq = ++renderSeq;
@@ -25,6 +26,9 @@ async function render() {
 
 		const app = document.getElementById("app");
 		if (!app) return;
+		// Entrance animation only on popup open; mode/target changes re-render instantly.
+		app.classList.toggle("intro", !hasRendered);
+		hasRendered = true;
 
 		const data = res.anoGWAmo_data;
 		const curriculum = res[CURR_KEY] || [];

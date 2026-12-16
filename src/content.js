@@ -85,7 +85,7 @@ async function createPanel(semesters, studentInfo) {
 
 		const rawHTML = `
       <div class="pup-gwa-header">
-        <a href="https://github.com/znarfm/anoGWAmo" target="_blank"><span class="pup-gwa-title">🎓 anoGWAmo?</span></a>
+        <a href="https://github.com/znarfm/anoGWAmo" target="_blank"><span class="pup-gwa-title"><img class="pup-gwa-logo" src="${extApi.runtime.getURL("icons/icon48.png")}" alt="" width="20" height="20" />anoGWAmo?</span></a>
         <div class="pup-header-controls">
           <div class="pup-mode-switcher">
             <button type="button" class="mode-btn ${currentMode === "C" ? "active" : ""}" data-mode="C">Planner</button>
@@ -224,7 +224,7 @@ function renderScraperFallback() {
 	fallback.className = "pup-gwa-fallback-card";
 	fallback.innerHTML = `
 		<div class="pup-fallback-header">
-			<span class="pup-gwa-title">🎓 anoGWAmo?</span>
+			<span class="pup-gwa-title"><img class="pup-gwa-logo" src="${extApi.runtime.getURL("icons/icon48.png")}" alt="" width="20" height="20" />anoGWAmo?</span>
 			<span class="pup-fallback-badge">Notice</span>
 		</div>
 		<div class="pup-fallback-body">
