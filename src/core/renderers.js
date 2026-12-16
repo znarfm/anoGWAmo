@@ -45,7 +45,7 @@ export function statusBadgeHTML(gwa, disqualifiers, isOngoing) {
 	iconSpan.innerHTML = icon;
 
 	statusDiv.appendChild(iconSpan);
-	statusDiv.append(` ${msg}`);
+	statusDiv.append(msg);
 
 	return statusDiv.outerHTML;
 }

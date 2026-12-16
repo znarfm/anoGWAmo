@@ -168,8 +168,11 @@ a {
 	color: var(--pup-header-text);
 	font-size: 14px;
 	cursor: pointer;
-	padding: 4px 10px;
-	border-radius: 20px;
+	width: 22px;
+	height: 22px;
+	box-sizing: border-box;
+	padding: 0;
+	border-radius: 50%;
 	border: 1px solid rgba(255, 255, 255, 0.2);
 	transition:
 		background-color 150ms ease,
@@ -192,7 +195,6 @@ a {
 
 .pup-export-btn,
 .pup-header-icon-btn {
-	margin-right: 6px;
 	font-size: 12px;
 }
 
@@ -249,7 +251,9 @@ a {
 }
 
 .pup-status {
-	display: inline-block;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
 	margin-top: 16px;
 	padding: 6px 16px;
 	border-radius: 30px;
@@ -277,8 +281,12 @@ a {
 }
 
 .status-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	font-size: 14px;
-	margin-right: 4px;
+	line-height: 1;
+	flex-shrink: 0;
 }
 
 /* Honors Table */
@@ -348,6 +356,9 @@ a {
 }
 
 .pup-section > summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 	padding: 14px 16px;
 	background: var(--pup-card-summary-bg);
 	cursor: pointer;
@@ -374,7 +385,8 @@ a {
 }
 .pup-section > summary::after {
 	content: "";
-	float: right;
+	margin-left: auto;
+	flex-shrink: 0;
 	width: 16px;
 	height: 16px;
 	background-color: var(--pup-text-muted-sm);
@@ -529,7 +541,7 @@ a {
 .pup-header-controls {
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: 8px;
 }
 
 .pup-mode-switcher {
@@ -543,6 +555,11 @@ a {
 .mode-btn {
 	position: relative;
 	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 22px;
+	box-sizing: border-box;
 	background: transparent;
 	border: none;
 	color: rgba(255, 255, 255, 0.6);
@@ -551,7 +568,8 @@ a {
 		"Noto Color Emoji";
 	font-size: 11px;
 	font-weight: 600;
-	padding: 4px 12px;
+	line-height: 1;
+	padding: 0 12px;
 	border-radius: 16px;
 	cursor: pointer;
 	transition:

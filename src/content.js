@@ -143,6 +143,7 @@ async function createPanel(semesters, studentInfo) {
 
 		panel.querySelectorAll(".mode-btn").forEach((btn) => {
 			btn.addEventListener("click", () => {
+				if (btn.dataset.mode === currentMode) return;
 				currentMode = btn.dataset.mode;
 				try {
 					extApi.storage.local.set({ [MODE_KEY]: currentMode });

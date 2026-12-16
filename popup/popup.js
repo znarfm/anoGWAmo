@@ -104,6 +104,7 @@ async function render() {
 		modeBtns.forEach((btn) => {
 			btn.classList.toggle("active", btn.dataset.mode === mode);
 			btn.addEventListener("click", () => {
+				if (btn.dataset.mode === mode) return;
 				extApi.storage.local.set({ [MODE_KEY]: btn.dataset.mode });
 			});
 		});
