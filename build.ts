@@ -31,18 +31,26 @@ async function run() {
 	console.log("🖋️ Bundling local fonts...");
 	await $`cp node_modules/@fontsource/outfit/files/*.woff2 dist/chrome/files/`;
 	await $`cp node_modules/@fontsource/playfair-display/files/*.woff2 dist/chrome/files/`;
+	await $`cp node_modules/@fontsource/barlow/files/*.woff2 dist/chrome/files/`;
+	await $`cp node_modules/@fontsource/barlow-condensed/files/*.woff2 dist/chrome/files/`;
 
 	// Generate fonts.css
-	const outfitCss = await Bun.file(
-		"node_modules/@fontsource/outfit/index.css",
-	).text();
-	const playfairCss = await Bun.file(
-		"node_modules/@fontsource/playfair-display/index.css",
-	).text();
-	const cssContext =
-		outfitCss.replaceAll("./files/", "../files/") +
-		"\n" +
-		playfairCss.replaceAll("./files/", "../files/");
+	const fontCssFiles = [
+		"@fontsource/outfit/index.css",
+		"@fontsource/playfair-display/index.css",
+		"@fontsource/barlow/400.css",
+		"@fontsource/barlow/500.css",
+		"@fontsource/barlow/600.css",
+		"@fontsource/barlow/700.css",
+		"@fontsource/barlow-condensed/500.css",
+		"@fontsource/barlow-condensed/600.css",
+		"@fontsource/barlow-condensed/700.css",
+	];
+	let cssContext = "";
+	for (const fontFile of fontCssFiles) {
+		const css = await Bun.file(`node_modules/${fontFile}`).text();
+		cssContext += `${css.replaceAll("./files/", "../files/")}\n`;
+	}
 	await Bun.write("dist/chrome/css/fonts.css", cssContext);
 
 	console.log("🔨 Bundling JavaScript (content, popup & report)...");

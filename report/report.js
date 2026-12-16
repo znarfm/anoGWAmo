@@ -26,7 +26,7 @@ async function init() {
 		if (!data) {
 			if (container)
 				container.innerHTML =
-					'<p style="text-align: center; color: #888;">No report data found. Please open the extension and click "Export to PDF" again.</p>';
+					'<p class="report-loading">No report data found. Please open the extension and click "Export to PDF" again.</p>';
 			return;
 		}
 
@@ -50,7 +50,7 @@ async function init() {
 		console.error("Failed to render report:", err);
 		if (container) {
 			container.innerHTML =
-				'<p style="text-align: center; color: #8C2222;">Error loading report.</p>';
+				'<p class="report-loading" style="color: #9b1c22;">Error loading report.</p>';
 		}
 	}
 }

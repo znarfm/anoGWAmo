@@ -12,6 +12,8 @@
 		"test": "bun test"
 	},
 	"dependencies": {
+		"@fontsource/barlow": "^5.3.1",
+		"@fontsource/barlow-condensed": "^5.3.1",
 		"@fontsource/outfit": "^5.3.0",
 		"@fontsource/playfair-display": "^5.3.0",
 		"fflate": "^0.8.3",

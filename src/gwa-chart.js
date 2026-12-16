@@ -66,6 +66,9 @@ export default class GWAChart {
 		if (this.tooltip && this.tooltip.parentNode) {
 			this.tooltip.parentNode.removeChild(this.tooltip);
 		}
+		if (this.canvasDiv && this.canvasDiv.parentNode) {
+			this.canvasDiv.parentNode.removeChild(this.canvasDiv);
+		}
 	}
 
 	handleResize() {

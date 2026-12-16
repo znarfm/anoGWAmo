@@ -71,18 +71,21 @@ async function createPanel(semesters, studentInfo) {
 
 		chartData.reverse();
 
+		const dark = panel.classList.contains("pup-dark");
 		chartInstance = new GWAChart(container, {
-			lineColor: "#800000",
-			fillStart: "rgba(128, 0, 0, 0.3)",
-			fillEnd: "rgba(128, 0, 0, 0.0)",
+			lineColor: dark ? "#d3a85f" : "#7a1418",
+			fillStart: dark ? "rgba(211, 168, 95, 0.24)" : "rgba(122, 20, 24, 0.16)",
+			fillEnd: dark ? "rgba(211, 168, 95, 0.0)" : "rgba(122, 20, 24, 0.0)",
+			gridColor: dark ? "rgba(240, 232, 220, 0.16)" : "rgba(58, 20, 16, 0.14)",
+			textColor: dark ? "#b3a496" : "#6b5f55",
+			font: "500 11px Barlow, system-ui, sans-serif",
 		});
 
 		chartInstance.renderChart(chartData);
 	}
 
-	let lastPill = null;
-
-	// Panel DOM is rebuilt on each render; slide the tab pill from its last spot.
+	// Panel DOM is rebuilt on each render; place the tab pill without a slide
+	// so tab text and indicator switch in the same frame.
 	function placeModePill() {
 		const active = panel.querySelector(".mode-btn.active");
 		const pill = panel.querySelector(".pup-mode-indicator");
@@ -92,29 +95,16 @@ async function createPanel(semesters, studentInfo) {
 			setTimeout(placeModePill, 0);
 			return;
 		}
-		const next = { x: active.offsetLeft - 4, w: active.offsetWidth };
-		const frame = ({ x, w }) => ({
-			transform: `translateX(${x}px)`,
-			width: `${w}px`,
-		});
-		Object.assign(pill.style, frame(next));
-		const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-		if (
-			lastPill &&
-			!reduce &&
-			(lastPill.x !== next.x || lastPill.w !== next.w)
-		) {
-			pill.animate([frame(lastPill), frame(next)], {
-				duration: 200,
-				easing: "cubic-bezier(0.77, 0, 0.175, 1)",
-			});
-		}
-		lastPill = next;
+		pill.style.width = `${active.offsetWidth}px`;
+		pill.style.transform = `translateX(${active.offsetLeft - 4}px)`;
 	}
 
 	function render() {
 		const oldBody = panel.querySelector(".pup-gwa-body");
 		const scrollTop = oldBody ? oldBody.scrollTop : 0;
+		const chartVisible =
+			currentMode !== "C" &&
+			prepareChartData(currentMode, semesters).length >= 2;
 
 		const rawHTML = `
       <div class="pup-gwa-header">
@@ -132,7 +122,7 @@ async function createPanel(semesters, studentInfo) {
         </div>
       </div>
       <div class="pup-gwa-body">
-        <div id="pup-gwa-chart-wrapper" hidden></div>
+        <div id="pup-gwa-chart-wrapper"${chartVisible ? "" : " hidden"}></div>
         ${currentMode === "C" ? renderModeC(curriculum, userProjections) : currentMode === "B" ? renderModeB(semesters, disqData) : renderModeA(semesters, disqData)}
       </div>`;
 
@@ -245,15 +235,25 @@ async function createPanel(semesters, studentInfo) {
 
 		syncPanelTheme(panel);
 
-		setTimeout(renderChartData, 0);
+		if (panel.isConnected) renderChartData();
+		else setTimeout(renderChartData, 0);
 	}
 
 	render();
 
+	if (document.fonts?.ready) {
+		document.fonts.ready.then(() => placeModePill());
+	}
+
 	let themeTimeout = null;
 	const debouncedSyncTheme = () => {
 		if (themeTimeout) clearTimeout(themeTimeout);
-		themeTimeout = setTimeout(() => syncPanelTheme(panel), 100);
+		themeTimeout = setTimeout(() => {
+			const wasDark = panel.classList.contains("pup-dark");
+			syncPanelTheme(panel);
+			const isDark = panel.classList.contains("pup-dark");
+			if (wasDark !== isDark && currentMode !== "C") renderChartData();
+		}, 100);
 	};
 
 	const observer = new MutationObserver(debouncedSyncTheme);

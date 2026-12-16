@@ -5,6 +5,11 @@ import checkSvg from "../../icons/ui/check.svg" with { type: "text" };
 import chartPieSvg from "../../icons/ui/chart-pie.svg" with { type: "text" };
 import circleExclamationSvg from "../../icons/ui/circle-exclamation.svg" with { type: "text" };
 import clipboardClockSvg from "../../icons/ui/clipboard-clock.svg" with { type: "text" };
+import circleMinusSvg from "../../icons/ui/circle-minus.svg" with { type: "text" };
+import circleSlashSvg from "../../icons/ui/circle-slash.svg" with { type: "text" };
+import listChecksSvg from "../../icons/ui/list-checks.svg" with { type: "text" };
+import calendarDaysSvg from "../../icons/ui/calendar-days.svg" with { type: "text" };
+import skipForwardSvg from "../../icons/ui/skip-forward.svg" with { type: "text" };
 import refreshSvg from "../../icons/ui/refresh.svg" with { type: "text" };
 import { HONORS, NON_ACADEMIC_PREFIXES } from "./constants.js";
 
@@ -46,6 +51,11 @@ const ICONS = {
 	"chart-pie": chartPieSvg,
 	"circle-exclamation": circleExclamationSvg,
 	"clipboard-clock": clipboardClockSvg,
+	"circle-minus": circleMinusSvg,
+	"circle-slash": circleSlashSvg,
+	"list-checks": listChecksSvg,
+	"calendar-days": calendarDaysSvg,
+	"skip-forward": skipForwardSvg,
 	refresh: refreshSvg,
 };
 

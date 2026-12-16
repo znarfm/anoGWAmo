@@ -16,7 +16,14 @@ export function renderChartToImage(GWAChartClass, currentMode, semesters) {
 		"width:700px;height:275px;position:absolute;left:-9999px";
 	document.body.appendChild(container);
 
-	const chart = new GWAChartClass(container);
+	const chart = new GWAChartClass(container, {
+		lineColor: "#3d0b0d",
+		fillStart: "rgba(61, 11, 13, 0.10)",
+		fillEnd: "rgba(61, 11, 13, 0.0)",
+		gridColor: "#d8d3ca",
+		textColor: "#5f5750",
+		font: "500 11px Barlow, system-ui, sans-serif",
+	});
 	const chartData = prepareChartData(currentMode, semesters);
 
 	if (chartData.length === 0) {
@@ -37,106 +44,162 @@ export function getReportStyles() {
 		* {
 			box-sizing: border-box;
 		}
-		body {
-			font-family: 'Outfit', sans-serif;
-			color: #2A2424;
-			padding: 40px;
-			line-height: 1.5;
-			background: #fff;
+		.report-document {
+			font-family: "Barlow", -apple-system, sans-serif;
+			font-variant-numeric: tabular-nums;
+			color: #1f1a17;
+			font-size: 13px;
+			line-height: 1.45;
+		}
+		.report-header {
+			border-bottom: 3px double #3d0b0d;
+			padding-bottom: 14px;
+			margin-bottom: 18px;
+		}
+		.report-title-row {
+			display: flex;
+			justify-content: space-between;
+			align-items: baseline;
+			gap: 12px 20px;
+			flex-wrap: wrap;
+		}
+		.report-title-row .title {
 			margin: 0;
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
+			font-size: 26px;
+			font-weight: 600;
+			line-height: 1.1;
+			letter-spacing: 0.02em;
+			text-transform: uppercase;
+			color: #3d0b0d;
 		}
-		.header {
-			text-align: center;
-			border-bottom: 3px solid #800000;
-			padding-bottom: 20px;
-			margin-bottom: 24px;
+		.report-brand {
+			display: inline-flex;
+			align-items: center;
+			gap: 7px;
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
+			font-size: 16px;
+			font-weight: 600;
+			letter-spacing: 0.02em;
+			color: #3d0b0d;
 		}
-		.title {
-			font-family: 'Playfair Display', serif;
-			font-size: 24px;
-			color: #4A0404;
-			margin: 0 0 8px 0;
+		.report-brand img {
+			display: block;
+			width: 18px;
+			height: 18px;
+			border-radius: 3px;
+		}
+		.report-meta {
+			display: flex;
+			justify-content: space-between;
+			align-items: baseline;
+			gap: 6px 24px;
+			flex-wrap: wrap;
+			margin-top: 8px;
+			color: #5f5750;
 		}
 		.student-info {
-			margin: 5px 0;
-			font-size: 14px;
+			margin: 0;
+			font-size: 13.5px;
 			font-weight: 600;
-			font-style: italic;
+			color: #1f1a17;
+		}
+		.mode-line {
+			margin: 0;
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
+			font-size: 11.5px;
+			font-weight: 600;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+			color: #5f5750;
 		}
 		.summary {
 			display: grid;
-			grid-template-columns: repeat(2, 1fr);
-			gap: 16px;
-			margin-bottom: 20px;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+			margin-bottom: 16px;
 		}
 		.summary-card {
-			background: #fbfbf9;
-			border: 1px solid rgba(74, 4, 4, 0.1);
-			border-radius: 8px;
-			padding: 16px 20px;
-			text-align: center;
 			display: flex;
 			flex-direction: column;
-			align-items: center;
+			align-items: flex-start;
 			justify-content: center;
+			padding: 14px 16px;
+			background: transparent;
+			border: 1px solid #c9c2b8;
+			border-radius: 4px;
+			text-align: left;
 		}
 		.summary-label {
-			margin: 0 0 6px 0;
+			margin: 0 0 4px;
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
 			font-size: 11px;
-			font-weight: 700;
+			font-weight: 600;
+			letter-spacing: 0.12em;
 			text-transform: uppercase;
-			color: #8c6a3f;
-			letter-spacing: 1.5px;
+			color: #7f5a1d;
 		}
 		.summary-value {
-			margin: 0 0 8px 0;
-			font-family: 'Playfair Display', serif;
-			font-size: 42px;
-			font-weight: 800;
-			line-height: 1;
-			color: #4A0404;
+			margin: 0 0 8px;
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
+			font-size: 40px;
+			font-weight: 600;
+			line-height: 0.95;
+			letter-spacing: -0.01em;
+			color: #3d0b0d;
+		}
+		.summary-value.units {
+			font-size: 32px;
+		}
+		.summary-sub {
+			font-size: 11.5px;
+			font-weight: 500;
+			line-height: 1.4;
+			color: #5f5750;
 		}
 		.status-badge {
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;
 			gap: 6px;
-			padding: 5px 14px;
-			border-radius: 20px;
-			font-size: 12px;
+			padding: 5px 9px;
+			background: transparent;
+			border: 3px double currentColor;
+			border-radius: 2px;
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
+			font-size: 11.5px;
 			font-weight: 600;
-			letter-spacing: 0.3px;
+			line-height: 1.15;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
 		}
 		.status-honor {
-			background: #eef5f0;
-			color: #1b5e20;
-			border: 1px solid rgba(27, 94, 32, 0.25);
+			color: #1d5a36;
 		}
 		.status-disq {
-			background: #fdf2f2;
-			color: #b71c1c;
-			border: 1px solid rgba(183, 28, 28, 0.25);
+			color: #9b1c22;
 		}
 		.status-none {
-			background: #f3f1ec;
-			color: #6b6262;
-			border: 1px solid rgba(107, 98, 98, 0.2);
+			color: #5f5750;
 		}
 		.disq-alert {
-			background: #fdf2f2;
-			border: 1px solid rgba(183, 28, 28, 0.25);
-			border-left: 4px solid #b71c1c;
-			border-radius: 6px;
-			padding: 12px 16px;
-			margin-bottom: 24px;
+			padding: 10px 12px;
+			margin-bottom: 16px;
+			background: transparent;
+			border: 1px solid #9b1c22;
+			border-radius: 4px;
 			font-size: 12px;
-			color: #5c1414;
+			color: #1f1a17;
 		}
 		.disq-alert strong {
-			color: #b71c1c;
 			display: block;
-			margin-bottom: 6px;
-			font-size: 13px;
+			margin-bottom: 5px;
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
+			font-size: 12.5px;
+			font-weight: 600;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: #9b1c22;
 		}
 		.disq-alert ul {
 			margin: 0;
@@ -147,63 +210,194 @@ export function getReportStyles() {
 		}
 		.planner-targets {
 			display: grid;
-			grid-template-columns: repeat(3, 1fr);
-			gap: 10px;
-			margin-bottom: 24px;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 8px;
+			margin-bottom: 16px;
 		}
 		.target-box {
-			background: #fbfbf9;
-			border: 1px solid rgba(74, 4, 4, 0.1);
-			border-radius: 6px;
-			padding: 10px 8px;
-			text-align: center;
+			padding: 10px;
+			background: transparent;
+			border: 1px solid #c9c2b8;
+			border-radius: 4px;
+			text-align: left;
 		}
 		.target-label {
-			font-size: 10px;
-			font-weight: 700;
-			text-transform: uppercase;
-			color: #6b6262;
-			letter-spacing: 0.5px;
+			display: flex;
+			align-items: center;
+			gap: 5px;
 			margin-bottom: 4px;
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
+			font-size: 10px;
+			font-weight: 600;
+			letter-spacing: 0.07em;
+			text-transform: uppercase;
+			color: #5f5750;
+		}
+		.target-swatch {
+			display: inline-block;
+			width: 7px;
+			height: 7px;
+			border-radius: 2px;
+			background: var(--target-color, #3d0b0d);
+			flex-shrink: 0;
 		}
 		.target-val {
-			font-size: 13px;
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
+			font-size: 18px;
+			font-weight: 600;
+			line-height: 1.1;
+			color: #1f1a17;
+		}
+		.chart-block {
+			margin: 0 0 18px;
+			padding: 12px 12px 6px;
+			background: #fff;
+			border: 1px solid #d5cfc5;
+			border-radius: 4px;
+		}
+		.chart-title {
+			margin: 0 0 8px;
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
+			font-size: 11px;
+			font-weight: 600;
+			letter-spacing: 0.1em;
+			text-transform: uppercase;
+			color: #5f5750;
+		}
+		.chart-block img {
+			display: block;
+			width: 100%;
+			height: auto;
+		}
+		.report-table {
+			width: 100%;
+			margin-top: 8px;
+			border-collapse: collapse;
+			font-size: 12.5px;
+		}
+		.report-table th {
+			padding: 6px 8px;
+			text-align: left;
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
+			font-size: 10.5px;
+			font-weight: 600;
+			letter-spacing: 0.07em;
+			text-transform: uppercase;
+			color: #5f5750;
+			border-bottom: 1px solid #9f978c;
+			white-space: nowrap;
+		}
+		.report-table td {
+			padding: 6px 8px;
+			vertical-align: top;
+			color: #1f1a17;
+			border-bottom: 1px solid #e1dcd3;
+		}
+		.report-table .col-code {
+			width: 15%;
+		}
+		.report-table .col-desc {
+			width: 55%;
+		}
+		.report-table .col-units {
+			width: 15%;
+		}
+		.report-table .col-grade {
+			width: 15%;
+		}
+		.report-table td.code-cell {
+			font-weight: 600;
+			white-space: nowrap;
+		}
+		.report-table td.grade-cell {
 			font-weight: 700;
-			color: #4a0404;
+		}
+		.semester-row td {
+			padding-top: 16px;
+			padding-bottom: 4px;
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
+			font-size: 12.5px;
+			font-weight: 600;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+			color: #3d0b0d;
+			border-bottom: 1px solid #b9b1a5;
+		}
+		.semester-group + .semester-group .semester-row td {
+			padding-top: 18px;
+		}
+		.non-academic-row td {
+			color: #7a7168;
+		}
+		.proj-row td {
+			color: #5f5750;
+			font-style: italic;
+		}
+		.proj-tag {
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
+			font-size: 10px;
+			font-style: normal;
+			font-weight: 600;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+			color: #7a7168;
+		}
+		.footer {
+			margin-top: 28px;
+			padding-top: 10px;
+			border-top: 1px solid #d5cfc5;
+			text-align: left;
+			font-size: 10.5px;
+			letter-spacing: 0.02em;
+			color: #5f5750;
+		}
+		.footer a {
+			color: #3d0b0d;
+			text-decoration: none;
+			font-weight: 600;
+		}
+		.footer-logo {
+			font-family: "Barlow Condensed", "Barlow", sans-serif;
+			font-size: 12px;
+			font-weight: 600;
+		}
+		@page {
+			size: A4;
+			margin: 14mm;
 		}
 		@media print {
 			body {
-				-webkit-print-color-adjust: exact;
-				print-color-adjust: exact;
+				margin: 0;
 				padding: 0;
 				background: #fff;
+				-webkit-print-color-adjust: economy;
+				print-color-adjust: economy;
 			}
 			.no-print {
 				display: none !important;
 			}
-			table, tr, .summary, .disq-alert, .planner-targets {
+			.summary,
+			.summary-card,
+			.disq-alert,
+			.planner-targets,
+			.target-box,
+			.chart-block,
+			.semester-group,
+			.semester-row,
+			.report-table tr {
 				break-inside: avoid;
 				page-break-inside: avoid;
 			}
-		}
-		.footer {
-			margin-top: 50px;
-			text-align: center;
-			color: #bbb;
-			font-size: 10px;
-			letter-spacing: 0.5px;
-		}
-		.footer a {
-			color: #800000;
-			text-decoration: none;
-			font-weight: 700;
-			margin-left: 10px;
-		}
-		.footer-logo {
-			font-family: 'Playfair Display', serif;
-			font-style: italic;
-			font-size: 12px;
-			color: #4A0404;
+			.semester-row {
+				break-after: avoid;
+				page-break-after: avoid;
+			}
+			.report-table thead {
+				display: table-header-group;
+			}
+			.report-table th {
+				border-bottom-color: #3f3a35;
+			}
 		}
 	`;
 }
@@ -266,27 +460,22 @@ export function generateReportHTML({
 
 	const hasDisqualifiers = disqualifiers.length > 0;
 	const rawHonor = honorFor(gwaVal);
-	let badgeIcon = "";
 	let badgeMsg = "";
 	let badgeClass = "";
 
 	if (hasDisqualifiers) {
-		badgeIcon = "✗";
 		badgeMsg = "Disqualified from Latin Honors";
 		badgeClass = "status-disq";
 	} else if (rawHonor) {
-		badgeIcon = "✓";
 		badgeMsg = currentMode === "C" ? `Projected: ${rawHonor}` : rawHonor;
 		badgeClass = "status-honor";
 	} else if (gwaVal !== null) {
-		badgeIcon = "○";
 		badgeMsg =
 			gwaVal > 1.6
 				? "No Latin Honors (GWA > 1.6000)"
 				: "Below Cum Laude Threshold";
 		badgeClass = "status-none";
 	} else {
-		badgeIcon = "○";
 		badgeMsg = "No Grades Recorded";
 		badgeClass = "status-none";
 	}
@@ -302,7 +491,7 @@ export function generateReportHTML({
 	if (hasDisqualifiers) {
 		disqAlertHTML = `
             <div class="disq-alert">
-                <strong>⚠️ Latin Honors Disqualification Detected (PUP Criteria)</strong>
+                <strong>Latin Honors Disqualification Detected (PUP Criteria)</strong>
                 <ul>
                     ${disqualifiers.map((d) => `<li>${escapeHTML(d)}</li>`).join("")}
                 </ul>
@@ -322,15 +511,15 @@ export function generateReportHTML({
 												: h.req > 3.0
 													? "Guaranteed"
 													: `≤ ${h.req.toFixed(4)}`;
-										const borderTopColor =
+										const targetColor =
 											h.label === "Summa Cum Laude"
-												? "#B48600"
+												? "#9a6d1e"
 												: h.label === "Magna Cum Laude"
-													? "#4A0404"
-													: "#8C6A3F";
+													? "#3d0b0d"
+													: "#7a5f3a";
 										return `
-                    <div class="target-box" style="border-top: 3px solid ${borderTopColor};">
-                        <div class="target-label">${escapeHTML(h.label)}</div>
+                    <div class="target-box" style="--target-color: ${targetColor};">
+                        <div class="target-label"><span class="target-swatch"></span>${escapeHTML(h.label)}</div>
                         <div class="target-val">${reqMsg}</div>
                     </div>`;
 									})
@@ -342,9 +531,9 @@ export function generateReportHTML({
 	let chartHTML = "";
 	if (chartImageUrl) {
 		chartHTML = `
-        <div style="margin: 0 auto 30px auto; text-align: center; max-width: 700px; padding: 25px; border: 1.5px solid #eee; border-radius: 12px; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
-           <h4 style="margin: 0 0 15px 0; font-size: 10px; text-transform: uppercase; color: #999; letter-spacing: 2px; font-weight: 700;">GWA Progression Performance</h4>
-           <img src="${chartImageUrl}" style="width: 100%; height: auto; display: block;" alt="GWA Chart" />
+        <div class="chart-block">
+           <h4 class="chart-title">GWA Progression Performance</h4>
+           <img src="${chartImageUrl}" alt="GWA Chart" />
         </div>
       `;
 	}
@@ -352,13 +541,13 @@ export function generateReportHTML({
 	let tableHTML = "";
 	if (currentMode === "C") {
 		tableHTML = `
-            <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+            <table class="report-table planner-table">
                 <thead>
-                    <tr style="border-bottom: 2px solid #800000; text-align: left; font-size: 14px;">
-                        <th style="padding: 8px; width: 15%;">Code</th>
-                        <th style="padding: 8px; width: 55%;">Description</th>
-                        <th style="padding: 8px; width: 15%;">Units</th>
-                        <th style="padding: 8px; width: 15%;">Grade/Target</th>
+                    <tr>
+                        <th class="col-code">Code</th>
+                        <th class="col-desc">Description</th>
+                        <th class="col-units">Units</th>
+                        <th class="col-grade">Grade/Target</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -385,11 +574,11 @@ export function generateReportHTML({
 													} else gradeStr = "—";
 												}
 												return `
-                        <tr style="border-bottom: 1px solid #ddd; font-size: 13px; ${isProj ? "color: #8C2222; font-style: italic;" : ""}">
-                            <td style="padding: 8px; font-weight: 600;">${s.code}</td>
-                            <td style="padding: 8px;">${s.description} ${isProj ? '<span style="font-size:10px; color:#aaa;">(Proj)</span>' : ""}</td>
-                            <td style="padding: 8px;">${s.units}</td>
-                            <td style="padding: 8px; font-weight: bold;">${gradeStr}</td>
+                        <tr class="${isProj ? "proj-row" : ""}">
+                            <td class="code-cell">${escapeHTML(s.code)}</td>
+                            <td>${escapeHTML(s.description)} ${isProj ? '<span class="proj-tag">(Proj)</span>' : ""}</td>
+                            <td>${s.units}</td>
+                            <td class="grade-cell">${gradeStr}</td>
                         </tr>`;
 											})
 											.join("")}
@@ -399,30 +588,30 @@ export function generateReportHTML({
 	} else {
 		const chronologicalSemesters = [...semesters].reverse();
 		tableHTML = `
-            <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 20px;">
+            <table class="report-table transcript-table">
                 <thead>
-                    <tr style="text-align: left; color: #666; font-size: 11px; text-transform: uppercase;">
-                        <th style="padding: 4px 8px; width: 15%;">Code</th>
-                        <th style="padding: 4px 8px; width: 55%;">Description</th>
-                        <th style="padding: 4px 8px; width: 15%;">Units</th>
-                        <th style="padding: 4px 8px; width: 15%;">Grade</th>
+                    <tr>
+                        <th class="col-code">Code</th>
+                        <th class="col-desc">Description</th>
+                        <th class="col-units">Units</th>
+                        <th class="col-grade">Grade</th>
                     </tr>
                 </thead>
                 ${chronologicalSemesters
 									.map(
 										(sem) => `
-                <tbody>
-                    <tr>
-                        <td colspan="4" style="padding-top: 24px; padding-bottom: 4px; font-weight: bold; font-size: 14px; color: #800000; border-bottom: 1px solid #ddd;">${escapeHTML(sem.label)}</td>
+                <tbody class="semester-group">
+                    <tr class="semester-row">
+                        <td colspan="4">${escapeHTML(sem.label)}</td>
                     </tr>
                     ${sem.subjects
 											.map(
 												(s) => `
-                        <tr style="border-bottom: 1px solid #f0f0f0; ${isNonAcademic(s.code) ? "color: #999;" : ""}">
-                            <td style="padding: 6px 8px; font-weight: 600;">${escapeHTML(s.code)}</td>
-                            <td style="padding: 6px 8px;">${escapeHTML(s.description)}</td>
-                            <td style="padding: 6px 8px;">${s.units !== null ? s.units : "—"}</td>
-                            <td style="padding: 6px 8px; font-weight: bold;">${escapeHTML(s.gradeRaw || "—")}</td>
+                        <tr class="${isNonAcademic(s.code) ? "non-academic-row" : ""}">
+                            <td class="code-cell">${escapeHTML(s.code)}</td>
+                            <td>${escapeHTML(s.description)}</td>
+                            <td>${s.units !== null ? s.units : "—"}</td>
+                            <td class="grade-cell">${escapeHTML(s.gradeRaw || "—")}</td>
                         </tr>
                     `,
 											)
@@ -445,21 +634,27 @@ export function generateReportHTML({
             </style>
         </head>
         <body>
-            <div class="header">
-                <h1 class="title">${title}</h1>
-                <p class="student-info">${nameStr}</p>
-                <p style="margin:0; color: #666; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Calculation Mode: ${currentMode === "C" ? "Planner" : currentMode === "A" ? "Manual" : "Site GPA"}</p>
-            </div>
+          <article class="report-document">
+            <header class="report-header">
+                <div class="report-title-row">
+                    <h1 class="title">${title}</h1>
+                    <span class="report-brand"><img src="../icons/icon48.png" alt="" width="18" height="18" />anoGWAmo?</span>
+                </div>
+                <div class="report-meta">
+                    <p class="student-info">${escapeHTML(nameStr)}</p>
+                    <p class="mode-line">Calculation Mode: ${currentMode === "C" ? "Planner" : currentMode === "A" ? "Manual" : "Site GPA"}</p>
+                </div>
+            </header>
             <div class="summary">
                 <div class="summary-card">
                     <div class="summary-label">${currentMode === "C" ? "Projected Final GWA" : "Cumulative GWA"}</div>
                     <div class="summary-value">${gwaFormatted}</div>
-                    <div class="status-badge ${badgeClass}">${badgeIcon} ${escapeHTML(badgeMsg)}</div>
+                    <div class="status-badge ${badgeClass}">${escapeHTML(badgeMsg)}</div>
                 </div>
                 <div class="summary-card">
                     <div class="summary-label">Academic Units</div>
-                    <div class="summary-value" style="font-size: 38px;">${unitsVal}</div>
-                    <div style="font-size: 11px; color: #8c6a3f; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">${currentMode === "C" ? `${completedUnits} completed · ${remainingUnits} remaining` : "Total computed"}</div>
+                    <div class="summary-value units">${unitsVal}</div>
+                    <div class="summary-sub">${currentMode === "C" ? `${completedUnits} completed · ${remainingUnits} remaining` : "Total computed"}</div>
                 </div>
             </div>
             ${disqAlertHTML}
@@ -467,9 +662,10 @@ export function generateReportHTML({
             ${chartHTML}
             ${tableHTML}
 
-            <div class="footer">
+            <footer class="footer">
                 <a href="https://github.com/znarfm/anoGWAmo" target="_blank">github.com / znarfm / <span class="footer-logo">anoGWAmo?</span></a>
-            </div>
+            </footer>
+          </article>
         </body>
         </html>
     `;

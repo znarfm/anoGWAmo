@@ -11,27 +11,15 @@ import GWAChart from "../src/gwa-chart.js";
 
 let renderSeq = 0;
 let hasRendered = false;
-let lastIndicatorX = null;
 
-// Slide the tab pill from its previous position; the DOM is rebuilt each render.
+// DOM is rebuilt each render; place the tab pill without a slide so tab text
+// and indicator switch in the same frame.
 function placeModeIndicator() {
 	const active = document.querySelector(".mode-btn.active");
 	const pill = document.querySelector(".mode-indicator");
 	if (!active || !pill) return;
-	const x = active.offsetLeft - 3;
 	pill.style.width = `${active.offsetWidth}px`;
-	pill.style.transform = `translateX(${x}px)`;
-	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-	if (lastIndicatorX !== null && lastIndicatorX !== x && !reduce) {
-		pill.animate(
-			[
-				{ transform: `translateX(${lastIndicatorX}px)` },
-				{ transform: `translateX(${x}px)` },
-			],
-			{ duration: 200, easing: "cubic-bezier(0.77, 0, 0.175, 1)" },
-		);
-	}
-	lastIndicatorX = x;
+	pill.style.transform = `translateX(${active.offsetLeft - 3}px)`;
 }
 
 async function render() {
@@ -137,7 +125,7 @@ async function render() {
 			reqAverages.forEach((h) => {
 				const card = document.createElement("div");
 				card.className = "pl-target-card";
-				card.style.borderTop = `3px solid ${h.color}`;
+				card.style.setProperty("--target-color", h.color);
 
 				let msg = "";
 				let hint = "";
@@ -156,7 +144,7 @@ async function render() {
 				}
 
 				card.title = hint;
-				card.innerHTML = `<div class="pl-t-lab">${h.label}</div><div class="pl-t-val">${msg}</div>`;
+				card.innerHTML = `<div class="pl-t-lab"><span class="pl-t-swatch" aria-hidden="true"></span>${h.label}</div><div class="pl-t-val">${msg}</div>`;
 				targetsGrid.appendChild(card);
 			});
 
@@ -259,30 +247,34 @@ async function render() {
 				gwa !== null ? gwa.toFixed(4) : "N/A";
 			let colorKey = honorColor(honor);
 
-			let icon, msg;
+			let icon, msg, statusCls;
 			if (hasDisqualifiers) {
 				icon = "circle-exclamation";
 				msg = "Disqualified";
-				colorKey = "rgba(180, 0, 0, 1)";
+				colorKey = "var(--pup-status-disq-text)";
+				statusCls = "status-disqualified";
 			} else if (!honor) {
-				icon = "○";
+				icon = "circle-minus";
 				msg =
 					gwa !== null
 						? gwa > 1.6
 							? "No Latin Honors"
 							: "Below Threshold"
 						: "No Grades";
+				statusCls = "status-none";
 			} else {
 				icon = "check";
 				msg = isOngoing ? `Projected: ${honor}` : honor;
+				statusCls = "status-honor";
 			}
 
 			tpl.querySelector("#ds-gwa").style.color = colorKey;
 			tpl.querySelector("#ds-units").textContent =
 				`${totalUnits} academic units computed`;
+			const statusCard = tpl.querySelector("#ds-status-card");
+			statusCard.classList.add(statusCls);
 			const statusIcon = tpl.querySelector("#ds-status-icon");
-			if (icon === "○") statusIcon.textContent = icon;
-			else statusIcon.className = `status-icon icon icon-${icon}`;
+			statusIcon.className = `status-icon icon icon-${icon}`;
 			tpl.querySelector("#ds-status-text").textContent = msg;
 		}
 
@@ -329,6 +321,9 @@ async function render() {
 		if (currentSeq !== renderSeq) return;
 		app.replaceChildren(tpl);
 		placeModeIndicator();
+		if (document.fonts?.ready) {
+			document.fonts.ready.then(() => placeModeIndicator());
+		}
 	} catch (error) {
 		console.error(error);
 		if (currentSeq === renderSeq) {
