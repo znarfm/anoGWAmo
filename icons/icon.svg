@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5C0707"/>
+      <stop offset="100%" stop-color="#3A0303"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F0CE74"/>
+      <stop offset="55%" stop-color="#C5A059"/>
+      <stop offset="100%" stop-color="#9E7628"/>
+    </linearGradient>
+    <linearGradient id="ivory" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EFECE4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Oxford Maroon Badge -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)"/>
+  <rect x="7" y="7" width="114" height="114" rx="25" fill="none" stroke="#C5A059" stroke-opacity="0.35" stroke-width="1.5"/>
+
+  <!-- Subtle Gold Laurel Wreath (Left & Right) -->
+  <g fill="url(#gold)">
+    <!-- Left arc leaves -->
+    <path d="M27 72 C22 68 20 62 24 57 C28 61 30 67 27 72 Z"/>
+    <path d="M31 84 C24 81 21 75 24 70 C29 73 33 78 31 84 Z"/>
+    <path d="M39 94 C31 93 27 88 29 82 C35 84 40 88 39 94 Z"/>
+    <path d="M51 101 C43 102 37 98 38 92 C44 93 50 96 51 101 Z"/>
+
+    <!-- Right arc leaves -->
+    <path d="M101 72 C106 68 108 62 104 57 C100 61 98 67 101 72 Z"/>
+    <path d="M97 84 C104 81 107 75 104 70 C99 73 95 78 97 84 Z"/>
+    <path d="M89 94 C97 93 101 88 99 82 C93 84 88 88 89 94 Z"/>
+    <path d="M77 101 C85 102 91 98 90 92 C84 93 78 96 77 101 Z"/>
+  </g>
+  <!-- Laurel center star/spark -->
+  <path d="M64 95 L66.2 100.2 L71.5 102 L66.2 103.8 L64 109 L61.8 103.8 L56.5 102 L61.8 100.2 Z" fill="url(#gold)"/>
+
+  <!-- Mortarboard Skullcap -->
+  <path d="M40 58 L40 73 C40 80 51 85 64 85 C77 85 88 80 88 73 L88 58 L64 70 Z" fill="url(#ivory)" fill-opacity="0.92"/>
+  <path d="M40 58 L64 70 L88 58 L88 62 L64 74 L40 62 Z" fill="#4A0404" fill-opacity="0.22"/>
+
+  <!-- Mortarboard Diamond Top -->
+  <polygon points="64,28 104,48 64,68 24,48" fill="url(#ivory)"/>
+
+  <!-- Gold Tassel -->
+  <circle cx="64" cy="48" r="3.5" fill="url(#gold)"/>
+  <path d="M64 48 L92 53 L92 71" fill="none" stroke="url(#gold)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M88.5 71 L95.5 71 L97 81 C97 82.5 95.5 83.5 92 83.5 C88.5 83.5 87 82.5 87 81 Z" fill="url(#gold)"/>
+</svg>

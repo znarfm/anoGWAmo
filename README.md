@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="icons/icon128.png" alt="anoGWAmo? logo" width="128" height="128">
+  <img src="icons/icon.svg" alt="anoGWAmo? logo" width="128" height="128">
   <h1>anoGWAmo?</h1>
   <p><strong>The ultimate academic companion for PUP students.</strong></p>
 
