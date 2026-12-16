@@ -12,9 +12,10 @@
 			body {
 				margin: 0;
 				padding: 0;
-				background: #fbfbf9;
-				font-family: "Outfit", -apple-system, sans-serif;
-				color: #2a2424;
+				background: #e9ece4;
+				font-family: "Barlow", -apple-system, sans-serif;
+				font-variant-numeric: tabular-nums;
+				color: #1f1a17;
 			}
 			.action-bar {
 				position: sticky;
@@ -23,67 +24,80 @@
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
-				background: #4a0404;
-				color: #fbfbf9;
-				padding: 12px 24px;
-				box-shadow: 0 4px 16px rgba(74, 4, 4, 0.15);
+				gap: 16px;
+				background: #3d0b0d;
+				color: #fbf6ea;
+				padding: 11px 20px;
+				border-bottom: 2px solid #c9a35a;
 			}
 			.action-bar-title {
-				font-family: "Playfair Display", serif;
+				font-family: "Barlow Condensed", "Barlow", sans-serif;
 				font-weight: 700;
-				font-size: 17px;
-				letter-spacing: 0.5px;
+				font-size: 19px;
+				letter-spacing: 0.02em;
 				display: flex;
 				align-items: center;
 				gap: 8px;
 			}
+			.action-bar-title img {
+				border-radius: 4px;
+			}
 			.btn-group {
 				display: flex;
-				gap: 10px;
+				gap: 6px;
 			}
 			.pup-action-btn {
-				background: rgba(255, 255, 255, 0.12);
-				border: 1px solid rgba(255, 255, 255, 0.25);
-				color: #fbfbf9;
-				font-size: 13px;
-				font-weight: 600;
-				font-family: inherit;
-				padding: 6px 14px;
-				border-radius: 20px;
-				cursor: pointer;
-				display: flex;
+				display: inline-flex;
 				align-items: center;
 				gap: 6px;
+				padding: 7px 12px;
+				background: transparent;
+				border: 1px solid rgba(251, 246, 234, 0.28);
+				border-radius: 4px;
+				color: #fbf6ea;
+				font-family: "Barlow Condensed", "Barlow", sans-serif;
+				font-size: 12.5px;
+				font-weight: 600;
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+				cursor: pointer;
 				transition:
 					background-color 150ms ease,
 					color 150ms ease,
-					border-color 150ms ease,
-					box-shadow 150ms ease,
-					transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+					border-color 150ms ease;
 			}
 			.pup-action-btn:hover {
-				background: #fbfbf9;
-				color: #4a0404;
-				border-color: #fbfbf9;
+				background: #fbf6ea;
+				border-color: #fbf6ea;
+				color: #3d0b0d;
+			}
+			.pup-action-btn:focus-visible {
+				outline: 2px solid #c9a35a;
+				outline-offset: 2px;
 			}
 			.pup-action-btn:active {
 				transform: scale(0.97);
 			}
 			#report-container {
-				max-width: 800px;
-				margin: 30px auto 60px auto;
-				background: #ffffff;
+				max-width: 820px;
+				margin: 28px auto 56px;
+				background: #f8faf5;
 				padding: 40px;
-				border-radius: 12px;
-				border: 1px solid rgba(74, 4, 4, 0.08);
-				box-shadow:
-					0 16px 40px rgba(74, 4, 4, 0.06),
-					0 4px 12px rgba(0, 0, 0, 0.03);
+				border-radius: 8px;
+				border: 1px solid rgba(58, 20, 16, 0.24);
+				box-shadow: 0 12px 32px rgba(36, 28, 23, 0.07);
 				min-height: 400px;
+			}
+			.report-loading {
+				margin: 0;
+				padding: 40px;
+				text-align: center;
+				color: #675b51;
+				font-size: 13px;
 			}
 			@media print {
 				.no-print {
-					display: none;
+					display: none !important;
 				}
 				body {
 					padding: 0;
@@ -93,16 +107,22 @@
 					max-width: 100%;
 					padding: 0;
 					margin: 0;
+					background: #fff;
 					border: none;
 					box-shadow: none;
 					border-radius: 0;
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.pup-action-btn {
+					transition-duration: 1ms !important;
 				}
 			}
 			.icon {
 				display: inline-block;
 				width: 1.15em;
 				height: 1.15em;
-				vertical-align: -0.2em;
+				vertical-align: -0.15em;
 				background-color: currentColor;
 				mask: center / contain no-repeat;
 			}
@@ -133,9 +153,7 @@
 			</div>
 		</div>
 		<div id="report-container">
-			<p style="text-align: center; color: #888; padding: 40px">
-				Generating report...
-			</p>
+			<p class="report-loading">Generating report...</p>
 		</div>
 		<script src="report.js"></script>
 	</body>
