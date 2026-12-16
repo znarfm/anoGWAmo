@@ -71,10 +71,14 @@ async function createPanel(semesters, studentInfo) {
 
 		chartData.reverse();
 
+		const dark = panel.classList.contains("pup-dark");
 		chartInstance = new GWAChart(container, {
-			lineColor: "#800000",
-			fillStart: "rgba(128, 0, 0, 0.3)",
-			fillEnd: "rgba(128, 0, 0, 0.0)",
+			lineColor: dark ? "#d3a85f" : "#7a1418",
+			fillStart: dark ? "rgba(211, 168, 95, 0.24)" : "rgba(122, 20, 24, 0.16)",
+			fillEnd: dark ? "rgba(211, 168, 95, 0.0)" : "rgba(122, 20, 24, 0.0)",
+			gridColor: dark ? "rgba(240, 232, 220, 0.16)" : "rgba(58, 20, 16, 0.14)",
+			textColor: dark ? "#b3a496" : "#6b5f55",
+			font: "500 11px Barlow, system-ui, sans-serif",
 		});
 
 		chartInstance.renderChart(chartData);
@@ -250,10 +254,19 @@ async function createPanel(semesters, studentInfo) {
 
 	render();
 
+	if (document.fonts?.ready) {
+		document.fonts.ready.then(() => placeModePill());
+	}
+
 	let themeTimeout = null;
 	const debouncedSyncTheme = () => {
 		if (themeTimeout) clearTimeout(themeTimeout);
-		themeTimeout = setTimeout(() => syncPanelTheme(panel), 100);
+		themeTimeout = setTimeout(() => {
+			const wasDark = panel.classList.contains("pup-dark");
+			syncPanelTheme(panel);
+			const isDark = panel.classList.contains("pup-dark");
+			if (wasDark !== isDark && currentMode !== "C") renderChartData();
+		}, 100);
 	};
 
 	const observer = new MutationObserver(debouncedSyncTheme);

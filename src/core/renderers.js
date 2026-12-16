@@ -24,7 +24,7 @@ export function statusBadgeHTML(gwa, disqualifiers, isOngoing) {
 		msg = "Disqualified from Latin Honors";
 		cls = "status-disqualified";
 	} else if (!honor) {
-		icon = "○";
+		icon = iconHTML("circle-minus");
 		msg =
 			gwa !== null
 				? gwa > 1.6
@@ -37,17 +37,7 @@ export function statusBadgeHTML(gwa, disqualifiers, isOngoing) {
 		msg = isOngoing ? `Projected: ${honor} (some grades still pending)` : honor;
 		cls = "status-honor";
 	}
-	const statusDiv = document.createElement("div");
-	statusDiv.className = `pup-status ${cls}`;
-
-	const iconSpan = document.createElement("span");
-	iconSpan.className = "status-icon";
-	iconSpan.innerHTML = icon;
-
-	statusDiv.appendChild(iconSpan);
-	statusDiv.append(msg);
-
-	return statusDiv.outerHTML;
+	return `<div class="pup-status ${cls}"><span class="status-icon" aria-hidden="true">${icon}</span>${escapeHTML(msg)}</div>`;
 }
 
 export function disqAndPendingHTML(disqualifiers, pending) {
@@ -61,10 +51,12 @@ export function disqAndPendingHTML(disqualifiers, pending) {
 			: "<p class='muted'>None</p>";
 	return `
     <details class="pup-section">
-      <summary>${iconHTML("circle-exclamation")} Disqualifiers (${disqualifiers.length})</summary>${dq}
+      <summary>${iconHTML("circle-exclamation")} Disqualifiers (${disqualifiers.length})</summary>
+      <div class="pup-section-body">${dq}</div>
     </details>
     <details class="pup-section">
-      <summary>${iconHTML("clipboard-clock")} Pending Grades (${pending.length})</summary>${pg}
+      <summary>${iconHTML("clipboard-clock")} Pending Grades (${pending.length})</summary>
+      <div class="pup-section-body">${pg}</div>
     </details>`;
 }
 
@@ -116,11 +108,12 @@ export function renderModeA(semesters, disqData) {
     <div class="pup-honors-table">${honorsTableHTML(gwa)}</div>
     ${disqAndPendingHTML(disqualifiers, pending)}
     <details class="pup-section">
-      <summary>📋 Excluded from GWA (${excluded.length})</summary>
-      ${excHTML}
+      <summary>${iconHTML("circle-slash")} Excluded from GWA (${excluded.length})</summary>
+      <div class="pup-section-body">${excHTML}</div>
     </details>
     <details class="pup-section">
-      <summary>${iconHTML("chart-pie")} Included in GWA (${included.length} subjects)</summary>${incHTML}
+      <summary>${iconHTML("list-checks")} Included in GWA (${included.length} subjects)</summary>
+      <div class="pup-section-body">${incHTML}</div>
     </details>
     <p class="pup-gwa-note">
       <strong>Manual:</strong> reads every subject row, excludes
@@ -161,8 +154,10 @@ export function renderModeB(semesters, disqData) {
 	const skippedHTML =
 		skipped.length > 0
 			? `<details class="pup-section">
-        <summary>⏭️ Skipped Semesters (${skipped.length})</summary>
-        <ul class="pup-subj-list">${skipped.map((s) => `<li>${escapeHTML(s)}</li>`).join("")}</ul>
+        <summary>${iconHTML("skip-forward")} Skipped Semesters (${skipped.length})</summary>
+        <div class="pup-section-body">
+          <ul class="pup-subj-list">${skipped.map((s) => `<li>${escapeHTML(s)}</li>`).join("")}</ul>
+        </div>
       </details>`
 			: "";
 
@@ -177,7 +172,8 @@ export function renderModeB(semesters, disqData) {
     </div>
     <div class="pup-honors-table">${honorsTableHTML(gwa)}</div>
     <details class="pup-section" open>
-      <summary>${iconHTML("chart-pie")} Semester Breakdown (${breakdown.length})</summary>${bdHTML}
+      <summary>${iconHTML("chart-pie")} Semester Breakdown (${breakdown.length})</summary>
+      <div class="pup-section-body">${bdHTML}</div>
     </details>
     ${skippedHTML}
     ${disqAndPendingHTML(disqualifiers, pending)}
@@ -192,7 +188,7 @@ export function renderModeB(semesters, disqData) {
 export function renderModeC(curriculum, userProjections) {
 	if (!curriculum || curriculum.length === 0) {
 		return `
-      <div class="pup-gwa-main">
+      <div class="pup-gwa-main pup-gwa-main-planner">
         <div class="pup-gwa-label">Curriculum Planner</div>
         <button id="pup-sync-btn" class="pup-sync-btn secondary">${iconHTML("refresh")} Click to Sync Curriculum</button>
       </div>`;
@@ -242,8 +238,8 @@ export function renderModeC(curriculum, userProjections) {
 							hint = `Requires ~${h.req.toFixed(2)} across remaining ${remainingUnits} units`;
 						}
 
-						return `<div class="pup-target-card ${cls}" style="border-top-color: ${h.color}" title="${escapeHTML(hint)}">
-            <div class="pup-target-label">${escapeHTML(h.label)}</div>
+						return `<div class="pup-target-card ${cls}" style="--target-color: ${h.color}" title="${escapeHTML(hint)}">
+            <div class="pup-target-label"><span class="pup-target-swatch" aria-hidden="true"></span>${escapeHTML(h.label)}</div>
             <div class="pup-target-val">${msg}</div>
           </div>`;
 					})
@@ -266,14 +262,14 @@ export function renderModeC(curriculum, userProjections) {
 
 		let subtext = "";
 		if (unprojectedUnits > 0 && pUnits > 0) {
-			subtext = `<div style="font-size: 11px; margin-top: 6px; color: var(--pup-tag-warn-text);">${unprojectedUnits} units still missing projections (counted as 0 contribution).</div>`;
+			subtext = `<div class="pup-sim-warning">${unprojectedUnits} units still missing projections (counted as 0 contribution).</div>`;
 		}
 
 		simulatorHTML = `
       <div class="pup-simulator-card">
         <label class="pup-simulator-text" for="pup-global-proj">
           Set a master baseline target:
-          <select id="pup-global-proj" class="pup-grade-select" data-code="GLOBAL" style="margin: 0 4px;">
+          <select id="pup-global-proj" class="pup-grade-select" data-code="GLOBAL">
             <option value="">--</option>
             ${[1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]
 							.map(
@@ -312,11 +308,11 @@ export function renderModeC(curriculum, userProjections) {
 						const escapedSemKey = escapeHTML(semKey);
 						return `
       <div class="pup-pending-sem">
-        <div class="pup-pending-sem-title" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--pup-card-border); padding-bottom: 4px; margin-bottom: 6px;">
-          <span style="font-size: 12px; font-weight: 700; color: var(--pup-text-muted); text-transform: uppercase;">${escapedSemKey}</span>
-          <div style="font-size: 11px; font-weight: 600; text-transform: none; display: flex; align-items: center;" class="${labelCls}">
+        <div class="pup-pending-sem-title">
+          <span class="pup-pending-sem-name">${escapedSemKey}</span>
+          <div class="pup-pending-target ${labelCls}">
             Average Target:
-            <select class="pup-grade-select" data-code="${escapedSemKey}" style="margin-left: 6px; font-size: 11px; padding: 2px 4px; min-width: 50px;">
+            <select class="pup-grade-select pup-grade-select-sm" data-code="${escapedSemKey}">
               <option value="">${globalProj ? `(Global ${parseFloat(globalProj).toFixed(2)})` : "--"}</option>
               ${[1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]
 								.map(
@@ -327,8 +323,8 @@ export function renderModeC(curriculum, userProjections) {
             </select>
           </div>
         </div>
-        <ul class="pup-subj-list" style="margin-top: 6px; padding-left: 0;">
-          ${data.subjects.map((s) => `<li><span class="subj-code">${escapeHTML(s.code)}</span> <span class="pup-subj-desc" title="${escapeHTML(s.description)}">${escapeHTML(s.description)}</span> <span class="muted-sm" style="margin: 0 0 0 auto; white-space: nowrap;">${s.units}u</span></li>`).join("")}
+        <ul class="pup-subj-list pup-subj-list-compact">
+          ${data.subjects.map((s) => `<li><span class="subj-code">${escapeHTML(s.code)}</span> <span class="pup-subj-desc" title="${escapeHTML(s.description)}">${escapeHTML(s.description)}</span> <span class="pup-subj-units">${s.units}u</span></li>`).join("")}
         </ul>
       </div>
     `;
@@ -350,12 +346,14 @@ export function renderModeC(curriculum, userProjections) {
     ${targetsHTML}
     ${simulatorHTML}
     <details class="pup-section" open>
-      <summary>🗓️ Remaining Subjects Details (${pending.length})</summary>
-      <div class="pup-pending-scroll-area" style="padding-top: 8px;">
-        ${pendingSemsHTML}
+      <summary>${iconHTML("calendar-days")} Remaining Subjects Details (${pending.length})</summary>
+      <div class="pup-section-body">
+        <div class="pup-pending-scroll-area">
+          ${pendingSemsHTML}
+        </div>
       </div>
     </details>
-    <div style="text-align: right; margin-top: 10px;">
+    <div class="pup-planner-actions">
       <button id="pup-sync-btn-mini" class="pup-sync-btn secondary">${iconHTML("refresh")} Re-Sync Curriculum</button>
     </div>
   `;
