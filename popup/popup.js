@@ -129,7 +129,7 @@ async function render() {
 				}
 
 				card.title = hint;
-				card.innerHTML = `<div class="pl-t-lab">${h.label}</div><div class="pl-t-val">${msg}</div><div class="pl-t-hint">${!isDisqualified && h.req >= 1.0 && h.req <= 3.0 && modeCData ? `~${h.req.toFixed(2)} / ${modeCData.remainingUnits}u` : msg}</div>`;
+				card.innerHTML = `<div class="pl-t-lab">${h.label}</div><div class="pl-t-val">${msg}</div>`;
 				targetsGrid.appendChild(card);
 			});
 

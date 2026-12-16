@@ -802,13 +802,6 @@ a {
 	display: block;
 }
 
-.pup-target-hint {
-	font-size: 10px;
-	color: var(--pup-text-muted-sm);
-	margin-top: 4px;
-	line-height: 1.2;
-}
-
 .pup-disq-alert {
 	background: var(--pup-status-disq-bg);
 	border: 1px solid var(--pup-status-disq-border);

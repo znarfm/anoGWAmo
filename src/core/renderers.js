@@ -117,7 +117,6 @@ export function renderModeA(semesters, disqData) {
     ${disqAndPendingHTML(disqualifiers, pending)}
     <details class="pup-section">
       <summary>📋 Excluded from GWA (${excluded.length})</summary>
-      <p class="muted-sm">Non-academic subjects and subjects without a final grade are excluded from GWA computation but are still checked for disqualifiers.</p>
       ${excHTML}
     </details>
     <details class="pup-section">
@@ -195,9 +194,7 @@ export function renderModeC(curriculum, userProjections) {
 		return `
       <div class="pup-gwa-main">
         <div class="pup-gwa-label">Curriculum Planner</div>
-        <p class="muted" style="margin: 10px 0;">We need to load your entire study journey first.</p>
         <button id="pup-sync-btn" class="pup-sync-btn secondary">📊 Click to Sync Curriculum</button>
-        <p class="pup-gwa-note" style="margin-top: 5px;">This will quickly open and close the Curriculum Evaluation modal to copy your subjects.</p>
       </div>`;
 	}
 
@@ -248,7 +245,6 @@ export function renderModeC(curriculum, userProjections) {
 						return `<div class="pup-target-card ${cls}" style="border-top-color: ${h.color}" title="${escapeHTML(hint)}">
             <div class="pup-target-label">${escapeHTML(h.label)}</div>
             <div class="pup-target-val">${msg}</div>
-            <div class="pup-target-hint">${escapeHTML(hint)}</div>
           </div>`;
 					})
 					.join("")}
@@ -271,8 +267,6 @@ export function renderModeC(curriculum, userProjections) {
 		let subtext = "";
 		if (unprojectedUnits > 0 && pUnits > 0) {
 			subtext = `<div style="font-size: 11px; margin-top: 6px; color: var(--pup-tag-warn-text);">${unprojectedUnits} units still missing projections (counted as 0 contribution).</div>`;
-		} else if (unprojectedUnits > 0 && pUnits === 0) {
-			subtext = `<div style="font-size: 11px; margin-top: 6px; color: var(--pup-text-muted);">Select targets below to see your Final GWA prediction.</div>`;
 		}
 
 		simulatorHTML = `

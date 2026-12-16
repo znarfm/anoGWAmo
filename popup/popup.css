@@ -305,14 +305,6 @@ a:active {
 	gap: 8px;
 }
 
-.actions-hint {
-	font-size: 10px;
-	color: var(--pup-text-muted-sm);
-	text-align: center;
-	margin: 8px 0 0;
-	line-height: 1.4;
-}
-
 /* Buttons */
 button {
 	width: 100%;
@@ -538,9 +530,3 @@ button:focus-visible,
 	white-space: nowrap;
 }
 
-.pl-t-hint {
-	font-size: 9px;
-	color: var(--pup-text-muted-sm);
-	margin-top: 2px;
-	line-height: 1.1;
-}
