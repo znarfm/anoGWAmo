@@ -293,9 +293,6 @@
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	white-space: nowrap;
-	transition:
-		background-color 150ms ease,
-		color 150ms ease;
 }
 
 .mode-btn:hover {

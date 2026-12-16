@@ -11,27 +11,15 @@ import GWAChart from "../src/gwa-chart.js";
 
 let renderSeq = 0;
 let hasRendered = false;
-let lastIndicatorX = null;
 
-// Slide the tab pill from its previous position; the DOM is rebuilt each render.
+// DOM is rebuilt each render; place the tab pill without a slide so tab text
+// and indicator switch in the same frame.
 function placeModeIndicator() {
 	const active = document.querySelector(".mode-btn.active");
 	const pill = document.querySelector(".mode-indicator");
 	if (!active || !pill) return;
-	const x = active.offsetLeft - 3;
 	pill.style.width = `${active.offsetWidth}px`;
-	pill.style.transform = `translateX(${x}px)`;
-	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-	if (lastIndicatorX !== null && lastIndicatorX !== x && !reduce) {
-		pill.animate(
-			[
-				{ transform: `translateX(${lastIndicatorX}px)` },
-				{ transform: `translateX(${x}px)` },
-			],
-			{ duration: 200, easing: "cubic-bezier(0.77, 0, 0.175, 1)" },
-		);
-	}
-	lastIndicatorX = x;
+	pill.style.transform = `translateX(${active.offsetLeft - 3}px)`;
 }
 
 async function render() {

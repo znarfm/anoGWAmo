@@ -327,7 +327,6 @@ a:active {
 	white-space: nowrap;
 	position: relative;
 	z-index: 1;
-	transition: color 150ms ease;
 }
 
 .mode-btn:hover {
