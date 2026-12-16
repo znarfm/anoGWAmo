@@ -219,7 +219,6 @@ async function render() {
 				} else {
 					const emptyNote = document.createElement("p");
 					emptyNote.className = "muted-note";
-					emptyNote.style.textAlign = "center";
 					emptyNote.textContent =
 						"All academic units completed! No pending subjects.";
 					plList.appendChild(emptyNote);

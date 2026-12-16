@@ -122,6 +122,10 @@ body::before {
 	margin-top: 12px !important;
 }
 
+#pl-list > .muted-note {
+	text-align: center;
+}
+
 /* Dashboard */
 .dashboard {
 	display: flex;

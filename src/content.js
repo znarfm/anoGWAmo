@@ -55,18 +55,18 @@ async function createPanel(semesters, studentInfo) {
 		}
 
 		if (currentMode === "C") {
-			container.style.display = "none";
+			container.hidden = true;
 			return;
 		}
 
 		const chartData = prepareChartData(currentMode, semesters);
 
 		if (chartData.length < 2) {
-			container.style.display = "none";
+			container.hidden = true;
 			return;
 		}
 
-		container.style.display = "block";
+		container.hidden = false;
 
 		chartData.reverse();
 
@@ -98,7 +98,7 @@ async function createPanel(semesters, studentInfo) {
         </div>
       </div>
       <div class="pup-gwa-body">
-        <div id="pup-gwa-chart-wrapper" style="width: 100%; margin-bottom: 24px; display: none;"></div>
+        <div id="pup-gwa-chart-wrapper" hidden></div>
         ${currentMode === "C" ? renderModeC(curriculum, userProjections) : currentMode === "B" ? renderModeB(semesters, disqData) : renderModeA(semesters, disqData)}
       </div>`;
 
