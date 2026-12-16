@@ -1,6 +1,6 @@
 import { computeModeA, computeModeB, computeModeC } from "./compute.js";
 import { HONORS } from "./constants.js";
-import { escapeHTML, honorColor, honorFor } from "./utils.js";
+import { escapeHTML, honorColor, honorFor, iconHTML } from "./utils.js";
 
 export function honorsTableHTML(gwa) {
 	return `<table class="pup-honors-table-inner">
@@ -10,7 +10,7 @@ export function honorsTableHTML(gwa) {
 			return `<tr class="${m ? "row-match" : ""}">
         <td>${escapeHTML(h.label)}</td>
         <td>${h.min.toFixed(4)} - ${h.max.toFixed(4)}</td>
-        <td>${m ? "✓ Your GWA" : gwa !== null ? (gwa < h.min ? "Below" : "Above") : "-"}</td>
+        <td>${m ? `${iconHTML("check")} Your GWA` : gwa !== null ? (gwa < h.min ? "Below" : "Above") : "-"}</td>
       </tr>`;
 		}).join("")}</tbody>
   </table>`;
@@ -20,7 +20,7 @@ export function statusBadgeHTML(gwa, disqualifiers, isOngoing) {
 	const honor = honorFor(gwa);
 	let icon, msg, cls;
 	if (disqualifiers.length > 0) {
-		icon = "✗";
+		icon = iconHTML("circle-exclamation");
 		msg = "Disqualified from Latin Honors";
 		cls = "status-disqualified";
 	} else if (!honor) {
@@ -33,7 +33,7 @@ export function statusBadgeHTML(gwa, disqualifiers, isOngoing) {
 				: "No grades available yet";
 		cls = "status-none";
 	} else {
-		icon = "✓";
+		icon = iconHTML("check");
 		msg = isOngoing ? `Projected: ${honor} (some grades still pending)` : honor;
 		cls = "status-honor";
 	}
@@ -42,7 +42,7 @@ export function statusBadgeHTML(gwa, disqualifiers, isOngoing) {
 
 	const iconSpan = document.createElement("span");
 	iconSpan.className = "status-icon";
-	iconSpan.textContent = icon;
+	iconSpan.innerHTML = icon;
 
 	statusDiv.appendChild(iconSpan);
 	statusDiv.append(` ${msg}`);
@@ -53,7 +53,7 @@ export function statusBadgeHTML(gwa, disqualifiers, isOngoing) {
 export function disqAndPendingHTML(disqualifiers, pending) {
 	const dq =
 		disqualifiers.length > 0
-			? `<ul class="pup-disq-list">${disqualifiers.map((d) => `<li>⚠️ ${escapeHTML(d)}</li>`).join("")}</ul>`
+			? `<ul class="pup-disq-list">${disqualifiers.map((d) => `<li>${iconHTML("circle-exclamation")} ${escapeHTML(d)}</li>`).join("")}</ul>`
 			: "<p class='muted'>None detected</p>";
 	const pg =
 		pending.length > 0
@@ -61,10 +61,10 @@ export function disqAndPendingHTML(disqualifiers, pending) {
 			: "<p class='muted'>None</p>";
 	return `
     <details class="pup-section">
-      <summary>⚠️ Disqualifiers (${disqualifiers.length})</summary>${dq}
+      <summary>${iconHTML("circle-exclamation")} Disqualifiers (${disqualifiers.length})</summary>${dq}
     </details>
     <details class="pup-section">
-      <summary>⏳ Pending Grades (${pending.length})</summary>${pg}
+      <summary>${iconHTML("clipboard-clock")} Pending Grades (${pending.length})</summary>${pg}
     </details>`;
 }
 
@@ -120,7 +120,7 @@ export function renderModeA(semesters, disqData) {
       ${excHTML}
     </details>
     <details class="pup-section">
-      <summary>📊 Included in GWA (${included.length} subjects)</summary>${incHTML}
+      <summary>${iconHTML("chart-pie")} Included in GWA (${included.length} subjects)</summary>${incHTML}
     </details>
     <p class="pup-gwa-note">
       <strong>Manual:</strong> reads every subject row, excludes
@@ -177,7 +177,7 @@ export function renderModeB(semesters, disqData) {
     </div>
     <div class="pup-honors-table">${honorsTableHTML(gwa)}</div>
     <details class="pup-section" open>
-      <summary>📊 Semester Breakdown (${breakdown.length})</summary>${bdHTML}
+      <summary>${iconHTML("chart-pie")} Semester Breakdown (${breakdown.length})</summary>${bdHTML}
     </details>
     ${skippedHTML}
     ${disqAndPendingHTML(disqualifiers, pending)}
@@ -194,7 +194,7 @@ export function renderModeC(curriculum, userProjections) {
 		return `
       <div class="pup-gwa-main">
         <div class="pup-gwa-label">Curriculum Planner</div>
-        <button id="pup-sync-btn" class="pup-sync-btn secondary">📊 Click to Sync Curriculum</button>
+        <button id="pup-sync-btn" class="pup-sync-btn secondary">${iconHTML("refresh")} Click to Sync Curriculum</button>
       </div>`;
 	}
 
@@ -296,7 +296,7 @@ export function renderModeC(curriculum, userProjections) {
 	const disqAlertHTML =
 		disqualifiers && disqualifiers.length > 0
 			? `<div class="pup-disq-alert">
-        <strong>⚠️ Latin Honors Disqualification Detected (PUP Criteria)</strong>
+        <strong>${iconHTML("circle-exclamation")} Latin Honors Disqualification Detected (PUP Criteria)</strong>
         <ul>
           ${disqualifiers.map((d) => `<li>${escapeHTML(d)}</li>`).join("")}
         </ul>
@@ -356,7 +356,7 @@ export function renderModeC(curriculum, userProjections) {
       </div>
     </details>
     <div style="text-align: right; margin-top: 10px;">
-      <button id="pup-sync-btn-mini" class="pup-sync-btn secondary">↻ Re-Sync Curriculum</button>
+      <button id="pup-sync-btn-mini" class="pup-sync-btn secondary">${iconHTML("refresh")} Re-Sync Curriculum</button>
     </div>
   `;
 }

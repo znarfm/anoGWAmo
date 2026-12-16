@@ -11,6 +11,28 @@ import GWAChart from "../src/gwa-chart.js";
 
 let renderSeq = 0;
 let hasRendered = false;
+let lastIndicatorX = null;
+
+// Slide the tab pill from its previous position; the DOM is rebuilt each render.
+function placeModeIndicator() {
+	const active = document.querySelector(".mode-btn.active");
+	const pill = document.querySelector(".mode-indicator");
+	if (!active || !pill) return;
+	const x = active.offsetLeft - 3;
+	pill.style.width = `${active.offsetWidth}px`;
+	pill.style.transform = `translateX(${x}px)`;
+	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	if (lastIndicatorX !== null && lastIndicatorX !== x && !reduce) {
+		pill.animate(
+			[
+				{ transform: `translateX(${lastIndicatorX}px)` },
+				{ transform: `translateX(${x}px)` },
+			],
+			{ duration: 200, easing: "cubic-bezier(0.77, 0, 0.175, 1)" },
+		);
+	}
+	lastIndicatorX = x;
+}
 
 async function render() {
 	const currentSeq = ++renderSeq;
@@ -238,7 +260,7 @@ async function render() {
 
 			let icon, msg;
 			if (hasDisqualifiers) {
-				icon = "✗";
+				icon = "circle-exclamation";
 				msg = "Disqualified";
 				colorKey = "rgba(180, 0, 0, 1)";
 			} else if (!honor) {
@@ -250,14 +272,16 @@ async function render() {
 							: "Below Threshold"
 						: "No Grades";
 			} else {
-				icon = "✓";
+				icon = "check";
 				msg = isOngoing ? `Projected: ${honor}` : honor;
 			}
 
 			tpl.querySelector("#ds-gwa").style.color = colorKey;
 			tpl.querySelector("#ds-units").textContent =
 				`${totalUnits} academic units computed`;
-			tpl.querySelector("#ds-status-icon").textContent = icon;
+			const statusIcon = tpl.querySelector("#ds-status-icon");
+			if (icon === "○") statusIcon.textContent = icon;
+			else statusIcon.className = `status-icon icon icon-${icon}`;
 			tpl.querySelector("#ds-status-text").textContent = msg;
 		}
 
@@ -281,7 +305,7 @@ async function render() {
 		const exportBtn = tpl.querySelector("#btn-export");
 		if (exportBtn) {
 			exportBtn.addEventListener("click", () => {
-				exportBtn.textContent = "⏳";
+				exportBtn.classList.add("btn-busy");
 				exportBtn.style.pointerEvents = "none";
 				const chartImageUrl = data?.semesters
 					? renderChartToImage(GWAChart, mode, data.semesters)
@@ -294,7 +318,7 @@ async function render() {
 					userProjections: projections,
 					chartImageUrl,
 					onComplete: () => {
-						exportBtn.textContent = "📥 Export PDF";
+						exportBtn.classList.remove("btn-busy");
 						exportBtn.style.pointerEvents = "all";
 					},
 				});
@@ -303,6 +327,7 @@ async function render() {
 
 		if (currentSeq !== renderSeq) return;
 		app.replaceChildren(tpl);
+		placeModeIndicator();
 	} catch (error) {
 		console.error(error);
 		if (currentSeq === renderSeq) {

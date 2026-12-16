@@ -174,9 +174,7 @@ a {
 	transition:
 		background-color 150ms ease,
 		color 150ms ease,
-		border-color 150ms ease,
-		box-shadow 150ms ease,
-		transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+		transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
 	font-family: inherit;
 	display: flex;
 	align-items: center;
@@ -375,14 +373,20 @@ a {
 	display: none;
 }
 .pup-section > summary::after {
-	content: "→";
+	content: "";
 	float: right;
-	font-size: 14px;
-	color: var(--pup-text-muted-sm);
+	width: 16px;
+	height: 16px;
+	background-color: var(--pup-text-muted-sm);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m18 15-6-6-6 6'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m18 15-6-6-6 6'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	transform: rotate(90deg);
 	transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .pup-section[open] > summary::after {
-	transform: rotate(90deg);
+	transform: rotate(180deg);
 }
 
 .pup-section > *:not(summary) {
@@ -537,6 +541,8 @@ a {
 }
 
 .mode-btn {
+	position: relative;
+	z-index: 1;
 	background: transparent;
 	border: none;
 	color: rgba(255, 255, 255, 0.6);
@@ -560,14 +566,26 @@ a {
 }
 
 .mode-btn.active {
-	background: white;
 	color: var(--pup-header-bg);
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .pup-dark .mode-btn.active {
-	background: #eae6e6;
 	color: #141111;
+}
+
+.pup-mode-indicator {
+	position: absolute;
+	top: 4px;
+	left: 4px;
+	height: calc(100% - 8px);
+	border-radius: 16px;
+	background: white;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+	pointer-events: none;
+}
+
+.pup-dark .pup-mode-indicator {
+	background: #eae6e6;
 }
 
 /* ── Breakdown total row ────────────────────────────────────────────────── */
@@ -946,4 +964,26 @@ a {
 	vertical-align: -4px;
 	margin-right: 8px;
 	border-radius: 4px;
+}
+
+.pup-gwa-toggle.collapsed {
+	transform: rotate(180deg);
+}
+
+.pup-gwa-toggle.collapsed:active {
+	transform: rotate(180deg) scale(0.97);
+}
+
+/* ── Icons (inline SVG, tinted by currentColor) ─────────────────────────── */
+.pup-icon {
+	display: inline-block;
+	width: 1.15em;
+	height: 1.15em;
+	vertical-align: -0.2em;
+}
+
+.pup-icon svg {
+	display: block;
+	width: 100%;
+	height: 100%;
 }

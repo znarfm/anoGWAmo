@@ -1,3 +1,11 @@
+import filedownSvg from "../../icons/ui/filedown.svg" with { type: "text" };
+import bugSvg from "../../icons/ui/bug.svg" with { type: "text" };
+import chevronUpSvg from "../../icons/ui/chevron-up.svg" with { type: "text" };
+import checkSvg from "../../icons/ui/check.svg" with { type: "text" };
+import chartPieSvg from "../../icons/ui/chart-pie.svg" with { type: "text" };
+import circleExclamationSvg from "../../icons/ui/circle-exclamation.svg" with { type: "text" };
+import clipboardClockSvg from "../../icons/ui/clipboard-clock.svg" with { type: "text" };
+import refreshSvg from "../../icons/ui/refresh.svg" with { type: "text" };
 import { HONORS, NON_ACADEMIC_PREFIXES } from "./constants.js";
 
 export function isNonAcademic(code) {
@@ -27,6 +35,22 @@ export function honorColor(label) {
 export function defaultUnitsFor(code, units) {
 	if (!isNonAcademic(code) && (units === null || units === 0)) return 3.0;
 	return units;
+}
+
+// Inlined so icons render on SIS pages without web-accessible URLs or CSP concerns.
+const ICONS = {
+	filedown: filedownSvg,
+	bug: bugSvg,
+	"chevron-up": chevronUpSvg,
+	check: checkSvg,
+	"chart-pie": chartPieSvg,
+	"circle-exclamation": circleExclamationSvg,
+	"clipboard-clock": clipboardClockSvg,
+	refresh: refreshSvg,
+};
+
+export function iconHTML(name) {
+	return `<span class="pup-icon" aria-hidden="true">${ICONS[name]}</span>`;
 }
 
 export function escapeHTML(str) {

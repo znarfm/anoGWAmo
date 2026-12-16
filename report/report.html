@@ -98,6 +98,18 @@
 					border-radius: 0;
 				}
 			}
+			.icon {
+				display: inline-block;
+				width: 1.15em;
+				height: 1.15em;
+				vertical-align: -0.2em;
+				background-color: currentColor;
+				mask: center / contain no-repeat;
+			}
+			.icon-filedown {
+				mask-image: url("../icons/ui/filedown.svg");
+				-webkit-mask-image: url("../icons/ui/filedown.svg");
+			}
 		</style>
 	</head>
 	<body>
@@ -113,7 +125,7 @@
 			</div>
 			<div class="btn-group">
 				<button id="btn-print" type="button" class="pup-action-btn">
-					📥 Print / Save as PDF
+					<span class="icon icon-filedown"></span> Print / Save as PDF
 				</button>
 				<button id="btn-close" type="button" class="pup-action-btn">
 					Close
