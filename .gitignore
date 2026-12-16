@@ -22,3 +22,5 @@
 secrets.*.js
 
 .pdf
+.agents/
+.claude/
