@@ -3,9 +3,9 @@
   <h1>anoGWAmo?</h1>
   <p><strong>The ultimate academic companion for PUP students.</strong></p>
 
-  [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/dfhmekddimnjbjllhocmejnbhdpfmhpe?logo=google-chrome&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/anogwamo/dfhmekddimnjbjllhocmejnbhdpfmhpe)
-  [![Firefox Add-ons](https://img.shields.io/amo/v/anogwamo?logo=firefox-browser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/en-US/firefox/addon/anogwamo/)
-  [![Microsoft Edge Add-ons](https://img.shields.io/badge/Microsoft%20Edge-Add--ons-blue?logo=microsoft-edge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/anogwamo/kgjfkhcbojllbmdpahhnagijnfpoeedg)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/dfhmekddimnjbjllhocmejnbhdpfmhpe?logo=google-chrome&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/anogwamo/dfhmekddimnjbjllhocmejnbhdpfmhpe)
+[![Firefox Add-ons](https://img.shields.io/amo/v/anogwamo?logo=firefox-browser&logoColor=white&label=Firefox%20Add-ons)](https://addons.mozilla.org/en-US/firefox/addon/anogwamo/)
+[![Microsoft Edge Add-ons](https://img.shields.io/badge/Microsoft%20Edge-Add--ons-blue?logo=microsoft-edge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/anogwamo/kgjfkhcbojllbmdpahhnagijnfpoeedg)
 </div>
 
 ---
@@ -37,11 +37,11 @@ $$GWA = \frac{\sum(\text{Grade} \times \text{Units})}{\sum(\text{Units})}$$
 
 ### Honor Thresholds
 
-| Honor | GWA Range |
-| :--- | :--- |
+| Honor               | GWA Range       |
+| :------------------ | :-------------- |
 | **Summa Cum Laude** | 1.0000 – 1.1500 |
 | **Magna Cum Laude** | 1.1501 – 1.3500 |
-| **Cum Laude** | 1.3501 – 1.6000 |
+| **Cum Laude**       | 1.3501 – 1.6000 |
 
 ### ⚠️ Disqualification Monitoring
 

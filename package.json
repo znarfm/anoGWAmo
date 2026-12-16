@@ -1,27 +1,28 @@
 {
 	"name": "anogwamo",
-	"module": "index.ts",
-	"type": "module",
 	"private": true,
+	"type": "module",
+	"module": "index.ts",
 	"scripts": {
 		"build": "bun run build.ts",
-		"format": "biome check --write",
-		"lint": "biome check --write",
-		"check": "biome check --write",
-		"check:ci": "biome ci",
+		"format": "oxfmt",
+		"lint": "oxlint --fix",
+		"check": "oxlint --fix && oxfmt",
+		"check:ci": "oxlint && oxfmt --check",
 		"test": "bun test"
-	},
-	"devDependencies": {
-		"@biomejs/biome": "2.5.3",
-		"@types/bun": "latest"
-	},
-	"peerDependencies": {
-		"typescript": "^5.9.3"
 	},
 	"dependencies": {
 		"@fontsource/outfit": "^5.3.0",
 		"@fontsource/playfair-display": "^5.3.0",
 		"fflate": "^0.8.3",
 		"webextension-polyfill": "^0.12.0"
+	},
+	"devDependencies": {
+		"@types/bun": "latest",
+		"oxfmt": "^0.83.0",
+		"oxlint": "^1.98.0"
+	},
+	"peerDependencies": {
+		"typescript": "^5.9.3"
 	}
 }

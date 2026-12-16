@@ -30,7 +30,7 @@ jobs:
       - name: Install Dependencies
         run: bun install --frozen-lockfile
 
-      - name: Run Biome CI Check
+      - name: Run Lint & Format Check
         run: bun run check:ci
 
       - name: Run Unit Tests
