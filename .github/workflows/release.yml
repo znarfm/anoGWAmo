@@ -27,6 +27,7 @@ jobs:
 
     env:
       CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
+      CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
       EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
       FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
 
@@ -63,12 +64,13 @@ jobs:
       # Chrome Web Store (https://github.com/mnao305/chrome-extension-upload)
       - name: Publish to Chrome Web Store
         id: publish_chrome
-        uses: mnao305/chrome-extension-upload@fdfe79400af990f5145a319e834aee64907ccff4 # v6.0.0
-        if: env.CHROME_CLIENT_ID != '' && (github.event.inputs.target == 'all' || github.event.inputs.target == 'chrome' || github.event_name == 'push')
+        uses: mnao305/chrome-extension-upload@f549d5d654694a7722d6abfa64c97409ad5e64c1 # v7.0.0
+        if: env.CHROME_CLIENT_ID != '' && env.CHROME_PUBLISHER_ID != '' && (github.event.inputs.target == 'all' || github.event.inputs.target == 'chrome' || github.event_name == 'push')
         continue-on-error: true
         with:
           file-path: dist/anoGWAmo-chrome.zip
           extension-id: ${{ secrets.CHROME_EXTENSION_ID }}
+          publisher-id: ${{ env.CHROME_PUBLISHER_ID }}
           client-id: ${{ secrets.CHROME_CLIENT_ID }}
           client-secret: ${{ secrets.CHROME_CLIENT_SECRET }}
           refresh-token: ${{ secrets.CHROME_REFRESH_TOKEN }}
