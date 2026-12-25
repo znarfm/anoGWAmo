@@ -12,16 +12,16 @@ async function init() {
 	try {
 		const params = new URLSearchParams(window.location.search);
 		const reportId = params.get("id");
-		const storageKey = reportId
-			? `anoGWAmo_report_${reportId}`
-			: "anoGWAmo_reportData";
+		if (!reportId) {
+			if (container)
+				container.innerHTML =
+					'<p class="report-loading">No report data found. Please open the extension and click "Export to PDF" again.</p>';
+			return;
+		}
+		const storageKey = `anoGWAmo_report_${reportId}`;
 
 		const res = await extApi.storage.local.get(storageKey);
 		const data = res[storageKey];
-
-		if (reportId) {
-			await extApi.storage.local.remove(storageKey);
-		}
 
 		if (!data) {
 			if (container)

@@ -11,7 +11,7 @@ import listChecksSvg from "../../icons/ui/list-checks.svg" with { type: "text" }
 import calendarDaysSvg from "../../icons/ui/calendar-days.svg" with { type: "text" };
 import skipForwardSvg from "../../icons/ui/skip-forward.svg" with { type: "text" };
 import refreshSvg from "../../icons/ui/refresh.svg" with { type: "text" };
-import { HONORS, NON_ACADEMIC_PREFIXES } from "./constants.js";
+import { HONORS, MODES, NON_ACADEMIC_PREFIXES } from "./constants.js";
 
 export function isNonAcademic(code) {
 	const c = code.trim().toUpperCase();
@@ -25,10 +25,66 @@ export function parseGrade(raw) {
 	return Number.isNaN(n) ? null : n;
 }
 
+export function normalizeMode(mode) {
+	if (mode === MODES.MANUAL || mode === "A") return MODES.MANUAL;
+	if (mode === MODES.SITE || mode === "B") return MODES.SITE;
+	if (mode === MODES.PLANNER || mode === "C") return MODES.PLANNER;
+	return MODES.SITE;
+}
+
+export function buildSemKey(schoolYear, semester) {
+	const year = schoolYear?.trim() || "Unknown Year";
+	const sem = semester?.trim() || "Unknown Sem";
+	return `${year} - ${sem}`;
+}
+
 export function honorFor(gwa) {
-	if (gwa === null) return null;
-	for (const h of HONORS) if (gwa >= h.min && gwa <= h.max) return h.label;
+	if (gwa === null || gwa < 1.0) return null;
+	if (gwa <= 1.15) return "Summa Cum Laude";
+	if (gwa <= 1.35) return "Magna Cum Laude";
+	if (gwa <= 1.6) return "Cum Laude";
 	return null;
+}
+
+export function getHonorStatus(gwa, disqualifiers = [], isOngoing = false) {
+	if (disqualifiers?.length > 0) return { state: "disqualified", honor: null };
+	if (gwa === null) return { state: "no_grades", honor: null };
+	const honor = honorFor(gwa);
+	if (!honor) return { state: "no_honor", honor: null };
+	return { state: isOngoing ? "honor_projected" : "honor_final", honor };
+}
+
+export function getTargetStatus(req, isDisqualified, remainingUnits = 0) {
+	if (isDisqualified) {
+		return {
+			state: "disqualified",
+			msg: "Disqualified",
+			cls: "target-impossible",
+			hint: "Disqualified from Latin Honors (PUP criteria)",
+		};
+	}
+	if (req < 1.0) {
+		return {
+			state: "impossible",
+			msg: "Impossible",
+			cls: "target-impossible",
+			hint: "Target GWA exceeds 1.0000 limit",
+		};
+	}
+	if (req > 3.0) {
+		return {
+			state: "guaranteed",
+			msg: "Guaranteed",
+			cls: "target-guaranteed",
+			hint: "Already secured with passing grades",
+		};
+	}
+	return {
+		state: "achievable",
+		msg: `≤ ${req.toFixed(4)}`,
+		cls: "target-possible",
+		hint: `Requires ~${req.toFixed(2)} across remaining ${remainingUnits} units`,
+	};
 }
 
 export function honorColor(label) {
@@ -37,6 +93,7 @@ export function honorColor(label) {
 	return h ? h.color : "var(--pup-honor-none)";
 }
 
+// Default missing or zero-unit academic SIS rows to 3.0 units so they remain weighted.
 export function defaultUnitsFor(code, units) {
 	if (!isNonAcademic(code) && (units === null || units === 0)) return 3.0;
 	return units;

@@ -29,6 +29,12 @@ export const SIS_HOSTS = [
 	"https://sis8.pup.edu.ph/student/grades*",
 ];
 
+export const MODES = {
+	MANUAL: "manual",
+	SITE: "site",
+	PLANNER: "planner",
+};
+
 export const MODE_KEY = "pup_gwa_mode";
 export const CURR_KEY = "anoGWAmo_curriculum";
 export const PROJ_KEY = "anoGWAmo_projections";
