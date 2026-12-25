@@ -125,9 +125,6 @@ function scrapeCurriculumModal(modal) {
 					schoolYear,
 					semester,
 					isNonAcademic: isNonAcademic(code),
-					isPassed:
-						row.classList.contains("passed") && grade !== null && grade <= 3.0,
-					isFailed: grade === 5.0 || gradeRaw.toLowerCase().includes("fail"),
 				});
 			});
 		});
@@ -153,13 +150,12 @@ export function scrapeAll() {
 			card.querySelector(".card-title")?.textContent.trim() ??
 			"Unknown Semester";
 
-		let siteGpa = null,
-			siteGpaRaw = "";
+		let siteGpa = null;
 		card.querySelectorAll("dt").forEach((dt) => {
 			if (dt.textContent.includes("GPA")) {
 				const dd = dt.nextElementSibling;
 				if (dd && dd.tagName === "DD") {
-					siteGpaRaw = dd.textContent.trim();
+					const siteGpaRaw = dd.textContent.trim();
 					const p = parseFloat(siteGpaRaw);
 					if (!Number.isNaN(p)) siteGpa = p;
 				}
@@ -191,7 +187,7 @@ export function scrapeAll() {
 		});
 
 		if (subjects.length > 0 || siteGpa !== null)
-			semesters.push({ label, siteGpa, siteGpaRaw, subjects });
+			semesters.push({ label, siteGpa, subjects });
 	});
 	return semesters;
 }

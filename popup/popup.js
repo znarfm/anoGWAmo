@@ -4,7 +4,13 @@ import {
 	computePlanner,
 	computeSiteGpa,
 } from "../src/core/compute.js";
-import { CURR_KEY, MODE_KEY, MODES, PROJ_KEY } from "../src/core/constants.js";
+import {
+	CURR_KEY,
+	GRADE_OPTIONS,
+	MODE_KEY,
+	MODES,
+	PROJ_KEY,
+} from "../src/core/constants.js";
 import { exportToPDF, renderChartToImage } from "../src/core/export.js";
 import {
 	getHonorStatus,
@@ -199,9 +205,8 @@ async function render() {
 							: "--";
 						semSelect.appendChild(defaultOpt);
 
-						const grades = [1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0];
 						const currentProj = projections[semKey] ?? "";
-						grades.forEach((g) => {
+						GRADE_OPTIONS.forEach((g) => {
 							const opt = document.createElement("option");
 							const gStr = g.toFixed(2);
 							opt.value = gStr;

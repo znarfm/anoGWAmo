@@ -1,5 +1,5 @@
 import { computeManualGwa, computePlanner, computeSiteGpa } from "./compute.js";
-import { HONORS } from "./constants.js";
+import { GRADE_OPTIONS, HONORS } from "./constants.js";
 import {
 	escapeHTML,
 	getHonorStatus,
@@ -9,7 +9,7 @@ import {
 	iconHTML,
 } from "./utils.js";
 
-export function honorsTableHTML(gwa) {
+function honorsTableHTML(gwa) {
 	return `<table class="pup-honors-table-inner">
     <thead><tr><th>Honor</th><th>GWA Range</th><th>Status</th></tr></thead>
     <tbody>${HONORS.map((h) => {
@@ -23,7 +23,7 @@ export function honorsTableHTML(gwa) {
   </table>`;
 }
 
-export function statusBadgeHTML(gwa, disqualifiers, isOngoing) {
+function statusBadgeHTML(gwa, disqualifiers, isOngoing) {
 	const { state, honor } = getHonorStatus(gwa, disqualifiers, isOngoing);
 	let icon, msg, cls;
 	if (state === "disqualified") {
@@ -52,7 +52,7 @@ export function statusBadgeHTML(gwa, disqualifiers, isOngoing) {
 	return `<div class="pup-status ${cls}"><span class="status-icon" aria-hidden="true">${icon}</span>${escapeHTML(msg)}</div>`;
 }
 
-export function disqAndPendingHTML(disqualifiers, pending) {
+function disqAndPendingHTML(disqualifiers, pending) {
 	const dq =
 		disqualifiers.length > 0
 			? `<ul class="pup-disq-list">${disqualifiers.map((d) => `<li>${iconHTML("circle-exclamation")} ${escapeHTML(d)}</li>`).join("")}</ul>`
@@ -267,12 +267,10 @@ export function renderPlannerMode(curriculum, userProjections) {
           Set a master baseline target:
           <select id="pup-global-proj" class="pup-grade-select" data-code="GLOBAL">
             <option value="">--</option>
-            ${[1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]
-							.map(
-								(v) =>
-									`<option value="${v.toFixed(2)}" ${parseFloat(globalProj) === v ? "selected" : ""}>${v.toFixed(2)}</option>`,
-							)
-							.join("")}
+            ${GRADE_OPTIONS.map(
+							(v) =>
+								`<option value="${v.toFixed(2)}" ${parseFloat(globalProj) === v ? "selected" : ""}>${v.toFixed(2)}</option>`,
+						).join("")}
           </select>
         </label>
         <div class="pup-simulator-result" style="color: ${resultColor}">
@@ -310,12 +308,10 @@ export function renderPlannerMode(curriculum, userProjections) {
             Average Target:
             <select class="pup-grade-select pup-grade-select-sm" data-code="${escapedSemKey}">
               <option value="">${globalProj ? `(Global ${parseFloat(globalProj).toFixed(2)})` : "--"}</option>
-              ${[1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]
-								.map(
-									(v) =>
-										`<option value="${v.toFixed(2)}" ${parseFloat(proj) === v ? "selected" : ""}>${v.toFixed(2)}</option>`,
-								)
-								.join("")}
+              ${GRADE_OPTIONS.map(
+								(v) =>
+									`<option value="${v.toFixed(2)}" ${parseFloat(proj) === v ? "selected" : ""}>${v.toFixed(2)}</option>`,
+							).join("")}
             </select>
           </div>
         </div>
