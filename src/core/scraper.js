@@ -2,56 +2,80 @@ import extApi from "webextension-polyfill";
 import { CURR_KEY } from "./constants.js";
 import { defaultUnitsFor, isNonAcademic, parseGrade } from "./utils.js";
 
+let isSyncing = false;
+
 export async function triggerCurriculumSync(onComplete) {
-	const evalBtn = Array.from(document.querySelectorAll("a, button, .btn")).find(
-		(el) => el.textContent.trim().includes("Curriculum Evaluation"),
-	);
+	if (isSyncing) return false;
+	isSyncing = true;
+	try {
+		const evalBtn = Array.from(
+			document.querySelectorAll("a, button, .btn"),
+		).find((el) => el.textContent.trim().includes("Curriculum Evaluation"));
 
-	if (!evalBtn) {
-		alert(
-			"anoGWAmo: 'Curriculum Evaluation' button not found on this page.\n\nIf PUP SIS updated its layout, please report this issue at:\nhttps://github.com/znarfm/anoGWAmo/issues/new?template=bug_report.yml",
-		);
-		return false;
-	}
-
-	evalBtn.click();
-
-	let attempts = 0;
-	const modalData = await new Promise((resolve) => {
-		const interval = setInterval(() => {
-			const modal = document.querySelector(".modal-content");
-			if (modal?.querySelector("table.modaltbldsp")) {
-				clearInterval(interval);
-				resolve(modal);
-			}
-			if (attempts++ > 40) {
-				clearInterval(interval);
-				resolve(null);
-			}
-		}, 500);
-	});
-
-	if (modalData) {
-		const data = scrapeCurriculumModal(modalData);
-		await extApi.storage.local.set({ [CURR_KEY]: data });
-
-		const closeBtn = modalData.querySelector('[data-dismiss="modal"], .close');
-		if (closeBtn) closeBtn.click();
-		else {
-			const backdrop = document.querySelector(".modal-backdrop");
-			if (backdrop) backdrop.remove();
-			modalData.parentElement.parentElement.classList.remove("show");
-			modalData.parentElement.parentElement.style.display = "none";
+		if (!evalBtn) {
+			alert(
+				"anoGWAmo: 'Curriculum Evaluation' button not found on this page.\n\nIf PUP SIS updated its layout, please report this issue at:\nhttps://github.com/znarfm/anoGWAmo/issues/new?template=bug_report.yml",
+			);
+			return false;
 		}
 
-		if (onComplete) onComplete(data);
-		return true;
-	}
+		const prevModal = document.querySelector(".modal-content");
+		const prevTable = prevModal?.querySelector("table.modaltbldsp") ?? null;
 
-	alert(
-		"anoGWAmo: Failed to load curriculum modal.\n\nIf the modal failed to appear, please report this issue at:\nhttps://github.com/znarfm/anoGWAmo/issues/new?template=bug_report.yml",
-	);
-	return false;
+		evalBtn.click();
+
+		let attempts = 0;
+		const modalData = await new Promise((resolve) => {
+			const interval = setInterval(() => {
+				const modal =
+					document.querySelector(".modal.show .modal-content") ??
+					document.querySelector(".modal-content");
+				const table = modal?.querySelector("table.modaltbldsp");
+				const modalRoot = modal?.closest(".modal");
+				const isFresh =
+					table &&
+					(modal !== prevModal ||
+						table !== prevTable ||
+						modalRoot?.classList.contains("show"));
+				if (isFresh) {
+					clearInterval(interval);
+					resolve(modal);
+				} else if (attempts++ > 40) {
+					clearInterval(interval);
+					resolve(null);
+				}
+			}, 500);
+		});
+
+		if (modalData) {
+			const data = scrapeCurriculumModal(modalData);
+			await extApi.storage.local.set({ [CURR_KEY]: data });
+
+			const closeBtn = modalData.querySelector(
+				'[data-dismiss="modal"], .close',
+			);
+			if (closeBtn) closeBtn.click();
+			else {
+				const backdrop = document.querySelector(".modal-backdrop");
+				if (backdrop) backdrop.remove();
+				const modalRoot = modalData.parentElement?.parentElement;
+				if (modalRoot) {
+					modalRoot.classList.remove("show");
+					modalRoot.style.display = "none";
+				}
+			}
+
+			if (onComplete) onComplete(data);
+			return true;
+		}
+
+		alert(
+			"anoGWAmo: Failed to load curriculum modal.\n\nIf the modal failed to appear, please report this issue at:\nhttps://github.com/znarfm/anoGWAmo/issues/new?template=bug_report.yml",
+		);
+		return false;
+	} finally {
+		isSyncing = false;
+	}
 }
 
 function scrapeCurriculumModal(modal) {

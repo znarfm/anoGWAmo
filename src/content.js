@@ -9,7 +9,7 @@ import {
 	triggerCurriculumSync,
 } from "./core/scraper.js";
 import { syncPanelTheme } from "./core/theme.js";
-import { iconHTML } from "./core/utils.js";
+import { iconHTML, normalizeMode } from "./core/utils.js";
 import GWAChart from "./gwa-chart.js";
 
 async function createPanel(semesters, studentInfo) {
@@ -21,7 +21,7 @@ async function createPanel(semesters, studentInfo) {
 
 	try {
 		const data = await extApi.storage.local.get([MODE_KEY, CURR_KEY, PROJ_KEY]);
-		if (data[MODE_KEY]) currentMode = data[MODE_KEY];
+		if (data[MODE_KEY]) currentMode = normalizeMode(data[MODE_KEY]);
 		if (data[CURR_KEY]) curriculum = data[CURR_KEY];
 		if (data[PROJ_KEY]) userProjections = data[PROJ_KEY];
 	} catch (e) {
@@ -45,6 +45,7 @@ async function createPanel(semesters, studentInfo) {
 	panel.id = "pup-gwa-panel";
 
 	let chartInstance = null;
+	let collapseState = "expanded"; // "expanded" | "collapsing" | "collapsed" | "expanding"
 
 	function renderChartData() {
 		const container = panel.querySelector("#pup-gwa-chart-wrapper");
@@ -100,6 +101,7 @@ async function createPanel(semesters, studentInfo) {
 	}
 
 	function render() {
+		currentMode = normalizeMode(currentMode);
 		const oldBody = panel.querySelector(".pup-gwa-body");
 		const scrollTop = oldBody ? oldBody.scrollTop : 0;
 		const chartVisible =
@@ -133,11 +135,12 @@ async function createPanel(semesters, studentInfo) {
 
 		panel.querySelectorAll(".mode-btn").forEach((btn) => {
 			btn.addEventListener("click", () => {
-				if (btn.dataset.mode === currentMode) return;
-				currentMode = btn.dataset.mode;
-				try {
-					extApi.storage.local.set({ [MODE_KEY]: currentMode });
-				} catch (_) {}
+				const nextMode = normalizeMode(btn.dataset.mode);
+				if (nextMode === currentMode) return;
+				currentMode = nextMode;
+				extApi.storage.local
+					.set({ [MODE_KEY]: currentMode })
+					.catch((err) => console.error(err));
 				render();
 			});
 		});
@@ -155,8 +158,10 @@ async function createPanel(semesters, studentInfo) {
 					curriculum = data;
 					render();
 				});
-				btn.innerHTML = origHTML;
-				btn.style.pointerEvents = "all";
+				if (btn.isConnected) {
+					btn.innerHTML = origHTML;
+					btn.style.pointerEvents = "all";
+				}
 			});
 		});
 
@@ -166,9 +171,9 @@ async function createPanel(semesters, studentInfo) {
 				const val = e.target.value;
 				if (val === "") delete userProjections[cd];
 				else userProjections[cd] = val;
-				try {
-					extApi.storage.local.set({ [PROJ_KEY]: userProjections });
-				} catch (_) {}
+				extApi.storage.local
+					.set({ [PROJ_KEY]: userProjections })
+					.catch((err) => console.error(err));
 				render();
 			});
 		});
@@ -198,8 +203,19 @@ async function createPanel(semesters, studentInfo) {
 
 		const toggleBtn = panel.querySelector(".pup-gwa-toggle");
 		const body = panel.querySelector(".pup-gwa-body");
+		if (collapseState === "collapsed" || collapseState === "collapsing") {
+			collapseState = "collapsed";
+			body.style.display = "none";
+			toggleBtn.classList.add("collapsed");
+		} else {
+			collapseState = "expanded";
+			body.style.display = "";
+			toggleBtn.classList.remove("collapsed");
+		}
 		toggleBtn.addEventListener("click", () => {
-			const expanding = body.style.display === "none";
+			const expanding =
+				collapseState === "collapsed" || collapseState === "collapsing";
+			collapseState = expanding ? "expanding" : "collapsing";
 			toggleBtn.classList.toggle("collapsed", !expanding);
 			const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 			body.getAnimations().forEach((a) => a.cancel());
@@ -226,10 +242,12 @@ async function createPanel(semesters, studentInfo) {
 				body.style.overflow = "hidden";
 				anim.onfinish = () => {
 					body.style.overflow = "";
+					collapseState = expanding ? "expanded" : "collapsed";
 					if (!expanding) body.style.display = "none";
 				};
-			} else if (!expanding) {
-				body.style.display = "none";
+			} else {
+				collapseState = expanding ? "expanded" : "collapsed";
+				if (!expanding) body.style.display = "none";
 			}
 		});
 

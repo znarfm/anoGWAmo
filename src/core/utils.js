@@ -25,10 +25,63 @@ export function parseGrade(raw) {
 	return Number.isNaN(n) ? null : n;
 }
 
+export function normalizeMode(mode) {
+	return mode === "A" || mode === "B" || mode === "C" ? mode : "B";
+}
+
+export function buildSemKey(schoolYear, semester) {
+	const year = schoolYear?.trim() || "Unknown Year";
+	const sem = semester?.trim() || "Unknown Sem";
+	return `${year} - ${sem}`;
+}
+
 export function honorFor(gwa) {
-	if (gwa === null) return null;
-	for (const h of HONORS) if (gwa >= h.min && gwa <= h.max) return h.label;
+	if (gwa === null || gwa < 1.0) return null;
+	if (gwa <= 1.15) return "Summa Cum Laude";
+	if (gwa <= 1.35) return "Magna Cum Laude";
+	if (gwa <= 1.6) return "Cum Laude";
 	return null;
+}
+
+export function getHonorStatus(gwa, disqualifiers = [], isOngoing = false) {
+	if (disqualifiers?.length > 0) return { state: "disqualified", honor: null };
+	if (gwa === null) return { state: "no_grades", honor: null };
+	const honor = honorFor(gwa);
+	if (!honor) return { state: "no_honor", honor: null };
+	return { state: isOngoing ? "honor_projected" : "honor_final", honor };
+}
+
+export function getTargetStatus(req, isDisqualified, remainingUnits = 0) {
+	if (isDisqualified) {
+		return {
+			state: "disqualified",
+			msg: "Disqualified",
+			cls: "target-impossible",
+			hint: "Disqualified from Latin Honors (PUP criteria)",
+		};
+	}
+	if (req < 1.0) {
+		return {
+			state: "impossible",
+			msg: "Impossible",
+			cls: "target-impossible",
+			hint: "Target GWA exceeds 1.0000 limit",
+		};
+	}
+	if (req > 3.0) {
+		return {
+			state: "guaranteed",
+			msg: "Guaranteed",
+			cls: "target-guaranteed",
+			hint: "Already secured with passing grades",
+		};
+	}
+	return {
+		state: "achievable",
+		msg: `≤ ${req.toFixed(4)}`,
+		cls: "target-possible",
+		hint: `Requires ~${req.toFixed(2)} across remaining ${remainingUnits} units`,
+	};
 }
 
 export function honorColor(label) {
@@ -37,6 +90,7 @@ export function honorColor(label) {
 	return h ? h.color : "var(--pup-honor-none)";
 }
 
+// Default missing or zero-unit academic SIS rows to 3.0 units so they remain weighted.
 export function defaultUnitsFor(code, units) {
 	if (!isNonAcademic(code) && (units === null || units === 0)) return 3.0;
 	return units;

@@ -1,19 +1,31 @@
 import extApi from "webextension-polyfill";
 import {
+	checkCurriculumDisqualifiers,
 	checkDisqualifiers,
 	computeModeA,
 	computeModeB,
 	computeModeC,
 	prepareChartData,
 } from "./compute.js";
-import { escapeHTML, honorFor, isNonAcademic } from "./utils.js";
+import {
+	buildSemKey,
+	escapeHTML,
+	getHonorStatus,
+	getTargetStatus,
+	isNonAcademic,
+	normalizeMode,
+} from "./utils.js";
+
+const REPORT_PREFIX = "anoGWAmo_report_";
+const REPORT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 export function renderChartToImage(GWAChartClass, currentMode, semesters) {
-	if (currentMode === "C" || !semesters || semesters.length === 0) return "";
+	const mode = normalizeMode(currentMode);
+	if (mode === "C" || !semesters || semesters.length === 0) return "";
 
 	const container = document.createElement("div");
 	container.style.cssText =
-		"width:700px;height:275px;position:absolute;left:-9999px";
+		"width:700px;height:320px;position:absolute;left:-9999px";
 	document.body.appendChild(container);
 
 	const chart = new GWAChartClass(container, {
@@ -24,15 +36,15 @@ export function renderChartToImage(GWAChartClass, currentMode, semesters) {
 		textColor: "#5f5750",
 		font: "500 11px Barlow, system-ui, sans-serif",
 	});
-	const chartData = prepareChartData(currentMode, semesters);
+	const chartData = prepareChartData(mode, semesters);
 
-	if (chartData.length === 0) {
+	if (chartData.length < 2) {
 		chart.destroy();
 		document.body.removeChild(container);
 		return "";
 	}
 
-	chart.renderChart(chartData);
+	chart.renderChart([...chartData].reverse());
 	const url = chart.canvas.toDataURL("image/png");
 	chart.destroy();
 	document.body.removeChild(container);
@@ -410,21 +422,22 @@ export function generateReportHTML({
 	userProjections = {},
 	chartImageUrl = "",
 }) {
+	const mode = normalizeMode(currentMode);
 	let gwaVal = null;
 	let unitsVal = 0;
 	let completedUnits = 0;
 	let remainingUnits = 0;
 	let modeCData = null;
 
-	if (currentMode === "A") {
+	if (mode === "A") {
 		const res = computeModeA(semesters);
 		gwaVal = res.gwa;
 		unitsVal = res.totalUnits;
-	} else if (currentMode === "B") {
+	} else if (mode === "B") {
 		const res = computeModeB(semesters);
 		gwaVal = res.gwa;
 		unitsVal = res.totalUnits;
-	} else if (currentMode === "C") {
+	} else if (mode === "C") {
 		modeCData = computeModeC(curriculum, userProjections);
 		gwaVal = modeCData.projectedGwa;
 		completedUnits = modeCData.totalUnits;
@@ -433,55 +446,40 @@ export function generateReportHTML({
 	}
 
 	let disqualifiers = [];
-	if (semesters && semesters.length > 0) {
+	if (mode === "C") {
+		disqualifiers = checkCurriculumDisqualifiers(curriculum);
+	} else if (semesters && semesters.length > 0) {
 		const res = checkDisqualifiers(semesters);
 		disqualifiers = res.disqualifiers;
-	} else if (curriculum && curriculum.length > 0) {
-		curriculum.forEach((subj) => {
-			const gs = (subj.gradeRaw ?? "").trim().toLowerCase();
-			if (subj.grade === 5.0)
-				disqualifiers.push(
-					`Failing grade (5.0) in ${subj.code} – ${subj.description}`,
-				);
-			if (gs === "inc." || gs === "inc")
-				disqualifiers.push(
-					`Incomplete (Inc.) in ${subj.code} – ${subj.description}`,
-				);
-			if (gs === "w" || gs === "w.")
-				disqualifiers.push(
-					`Withdrawn (W) in ${subj.code} – ${subj.description}`,
-				);
-			if (subj.grade !== null && subj.grade !== 5.0 && subj.grade > 2.5)
-				disqualifiers.push(
-					`Grade below 2.5 in ${subj.code} – ${subj.description}: ${subj.grade}`,
-				);
-		});
 	}
 
 	const hasDisqualifiers = disqualifiers.length > 0;
-	const rawHonor = honorFor(gwaVal);
+	const honorStatus = getHonorStatus(gwaVal, disqualifiers, false);
 	let badgeMsg = "";
 	let badgeClass = "";
 
-	if (hasDisqualifiers) {
+	if (honorStatus.state === "disqualified") {
 		badgeMsg = "Disqualified from Latin Honors";
 		badgeClass = "status-disq";
-	} else if (rawHonor) {
-		badgeMsg = currentMode === "C" ? `Projected: ${rawHonor}` : rawHonor;
-		badgeClass = "status-honor";
-	} else if (gwaVal !== null) {
+	} else if (honorStatus.state === "no_grades") {
+		badgeMsg = "No Grades Recorded";
+		badgeClass = "status-none";
+	} else if (
+		honorStatus.state === "honor_final" ||
+		honorStatus.state === "honor_projected"
+	) {
 		badgeMsg =
-			gwaVal > 1.6
+			mode === "C" ? `Projected: ${honorStatus.honor}` : honorStatus.honor;
+		badgeClass = "status-honor";
+	} else {
+		badgeMsg =
+			gwaVal !== null && gwaVal > 1.6
 				? "No Latin Honors (GWA > 1.6000)"
 				: "Below Cum Laude Threshold";
 		badgeClass = "status-none";
-	} else {
-		badgeMsg = "No Grades Recorded";
-		badgeClass = "status-none";
 	}
 
-	const title =
-		currentMode === "C" ? "Projected Academic Plan" : "Academic Record";
+	const title = mode === "C" ? "Projected Academic Plan" : "Academic Record";
 	const nameStr = studentInfo?.name
 		? `${studentInfo.name} ${studentInfo.id ? `(${studentInfo.id})` : ""}`
 		: "Anonymous Student";
@@ -500,17 +498,17 @@ export function generateReportHTML({
 	}
 
 	let targetsHTML = "";
-	if (currentMode === "C" && modeCData && remainingUnits > 0) {
+	if (mode === "C" && modeCData && remainingUnits > 0) {
 		targetsHTML = `
             <div class="planner-targets">
                 ${modeCData.requiredAverages
 									.map((h) => {
-										const reqMsg =
-											h.req < 1.0
-												? "N/A"
-												: h.req > 3.0
-													? "Guaranteed"
-													: `≤ ${h.req.toFixed(4)}`;
+										const status = getTargetStatus(
+											h.req,
+											hasDisqualifiers,
+											remainingUnits,
+										);
+										const reqMsg = status.msg;
 										const targetColor =
 											h.label === "Summa Cum Laude"
 												? "#9a6d1e"
@@ -520,7 +518,7 @@ export function generateReportHTML({
 										return `
                     <div class="target-box" style="--target-color: ${targetColor};">
                         <div class="target-label"><span class="target-swatch"></span>${escapeHTML(h.label)}</div>
-                        <div class="target-val">${reqMsg}</div>
+                        <div class="target-val">${escapeHTML(reqMsg)}</div>
                     </div>`;
 									})
 									.join("")}
@@ -539,7 +537,7 @@ export function generateReportHTML({
 	}
 
 	let tableHTML = "";
-	if (currentMode === "C") {
+	if (mode === "C") {
 		tableHTML = `
             <table class="report-table planner-table">
                 <thead>
@@ -558,16 +556,17 @@ export function generateReportHTML({
 													s.grade !== null ? s.grade.toFixed(2) : "";
 												let isProj = false;
 												if (s.grade === null) {
-													const yearPart = (s.schoolYear || "UNKNOWN").replace(
-														/(FOURTH|THIRD|SECOND|FIRST) YEAR/,
-														"$1 YEAR",
-													);
-													const semKey = `${yearPart} - ${s.semester || "UKNOWN SEM"}`;
-													const p = parseFloat(
-														userProjections[semKey] ||
-															userProjections.GLOBAL ||
-															null,
-													);
+													const semKey = buildSemKey(s.schoolYear, s.semester);
+													const rawProj =
+														userProjections[semKey] != null &&
+														userProjections[semKey] !== ""
+															? userProjections[semKey]
+															: userProjections.GLOBAL != null &&
+																  userProjections.GLOBAL !== ""
+																? userProjections.GLOBAL
+																: null;
+													const p =
+														rawProj !== null ? parseFloat(rawProj) : NaN;
 													if (!Number.isNaN(p)) {
 														gradeStr = p.toFixed(2);
 														isProj = true;
@@ -642,19 +641,19 @@ export function generateReportHTML({
                 </div>
                 <div class="report-meta">
                     <p class="student-info">${escapeHTML(nameStr)}</p>
-                    <p class="mode-line">Calculation Mode: ${currentMode === "C" ? "Planner" : currentMode === "A" ? "Manual" : "Site GPA"}</p>
+                    <p class="mode-line">Calculation Mode: ${mode === "C" ? "Planner" : mode === "A" ? "Manual" : "Site GPA"}</p>
                 </div>
             </header>
             <div class="summary">
                 <div class="summary-card">
-                    <div class="summary-label">${currentMode === "C" ? "Projected Final GWA" : "Cumulative GWA"}</div>
+                    <div class="summary-label">${mode === "C" ? "Projected Final GWA" : "Cumulative GWA"}</div>
                     <div class="summary-value">${gwaFormatted}</div>
                     <div class="status-badge ${badgeClass}">${escapeHTML(badgeMsg)}</div>
                 </div>
                 <div class="summary-card">
                     <div class="summary-label">Academic Units</div>
                     <div class="summary-value units">${unitsVal}</div>
-                    <div class="summary-sub">${currentMode === "C" ? `${completedUnits} completed · ${remainingUnits} remaining` : "Total computed"}</div>
+                    <div class="summary-sub">${mode === "C" ? `${completedUnits} completed · ${remainingUnits} remaining` : "Total computed"}</div>
                 </div>
             </div>
             ${disqAlertHTML}
@@ -685,10 +684,24 @@ export async function exportToPDF({
 			typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
 				? crypto.randomUUID()
 				: `${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
-		const storageKey = `anoGWAmo_report_${reportId}`;
+		const storageKey = `${REPORT_PREFIX}${reportId}`;
+		const now = Date.now();
+
+		const allItems = await extApi.storage.local.get(null);
+		const staleKeys = Object.entries(allItems)
+			.filter(([key, val]) => {
+				if (!key.startsWith(REPORT_PREFIX)) return false;
+				const ts = val?.createdAt;
+				return typeof ts !== "number" || now - ts > REPORT_MAX_AGE_MS;
+			})
+			.map(([key]) => key);
+		if (staleKeys.length > 0) {
+			await extApi.storage.local.remove(staleKeys);
+		}
 
 		await extApi.storage.local.set({
 			[storageKey]: {
+				createdAt: now,
 				currentMode,
 				studentInfo,
 				semesters,

@@ -19,10 +19,6 @@ async function init() {
 		const res = await extApi.storage.local.get(storageKey);
 		const data = res[storageKey];
 
-		if (reportId) {
-			await extApi.storage.local.remove(storageKey);
-		}
-
 		if (!data) {
 			if (container)
 				container.innerHTML =

@@ -1,10 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { prepareChartData } from "./compute.js";
 import {
+	buildSemKey,
 	escapeHTML,
+	getHonorStatus,
+	getTargetStatus,
 	honorColor,
 	honorFor,
 	isNonAcademic,
+	normalizeMode,
 	parseGrade,
 } from "./utils.js";
 
@@ -54,6 +58,30 @@ describe("utils.js", () => {
 		});
 	});
 
+	describe("normalizeMode", () => {
+		test("accepts valid modes and defaults others to B", () => {
+			expect(normalizeMode("A")).toBe("A");
+			expect(normalizeMode("B")).toBe("B");
+			expect(normalizeMode("C")).toBe("C");
+			expect(normalizeMode(null)).toBe("B");
+			expect(normalizeMode(undefined)).toBe("B");
+			expect(normalizeMode("X")).toBe("B");
+		});
+	});
+
+	describe("buildSemKey", () => {
+		test("formats schoolYear and semester with fallbacks", () => {
+			expect(buildSemKey("First Year", "First Semester")).toBe(
+				"First Year - First Semester",
+			);
+			expect(buildSemKey("", "First Semester")).toBe(
+				"Unknown Year - First Semester",
+			);
+			expect(buildSemKey("Second Year", "")).toBe("Second Year - Unknown Sem");
+			expect(buildSemKey(null, undefined)).toBe("Unknown Year - Unknown Sem");
+		});
+	});
+
 	describe("honorFor", () => {
 		test("returns null for null GWA", () => {
 			expect(honorFor(null)).toBe(null);
@@ -64,20 +92,95 @@ describe("utils.js", () => {
 			expect(honorFor(1.15)).toBe("Summa Cum Laude");
 		});
 
-		test("identifies Magna Cum Laude boundaries", () => {
+		test("identifies Magna Cum Laude boundaries without gaps", () => {
+			expect(honorFor(1.15005)).toBe("Magna Cum Laude");
 			expect(honorFor(1.1501)).toBe("Magna Cum Laude");
 			expect(honorFor(1.35)).toBe("Magna Cum Laude");
 		});
 
-		test("identifies Cum Laude boundaries", () => {
+		test("identifies Cum Laude boundaries without gaps", () => {
+			expect(honorFor(1.35005)).toBe("Cum Laude");
 			expect(honorFor(1.3501)).toBe("Cum Laude");
 			expect(honorFor(1.6)).toBe("Cum Laude");
 		});
 
 		test("returns null for GWAs outside honor ranges", () => {
+			expect(honorFor(0.99)).toBe(null);
 			expect(honorFor(1.6001)).toBe(null);
 			expect(honorFor(2.0)).toBe(null);
 			expect(honorFor(5.0)).toBe(null);
+		});
+	});
+
+	describe("getHonorStatus", () => {
+		test("returns disqualified when disqualifiers are present", () => {
+			expect(getHonorStatus(1.1, ["5.0"], false)).toEqual({
+				state: "disqualified",
+				honor: null,
+			});
+		});
+
+		test("returns no_grades when gwa is null", () => {
+			expect(getHonorStatus(null, [], false)).toEqual({
+				state: "no_grades",
+				honor: null,
+			});
+		});
+
+		test("returns no_honor when gwa is outside Latin honor range", () => {
+			expect(getHonorStatus(1.75, [], false)).toEqual({
+				state: "no_honor",
+				honor: null,
+			});
+		});
+
+		test("distinguishes honor_projected and honor_final", () => {
+			expect(getHonorStatus(1.15, [], true)).toEqual({
+				state: "honor_projected",
+				honor: "Summa Cum Laude",
+			});
+			expect(getHonorStatus(1.15, [], false)).toEqual({
+				state: "honor_final",
+				honor: "Summa Cum Laude",
+			});
+		});
+	});
+
+	describe("getTargetStatus", () => {
+		test("returns disqualified state", () => {
+			expect(getTargetStatus(1.25, true, 12)).toEqual({
+				state: "disqualified",
+				msg: "Disqualified",
+				cls: "target-impossible",
+				hint: "Disqualified from Latin Honors (PUP criteria)",
+			});
+		});
+
+		test("returns impossible when req < 1.0", () => {
+			expect(getTargetStatus(0.95, false, 12)).toEqual({
+				state: "impossible",
+				msg: "Impossible",
+				cls: "target-impossible",
+				hint: "Target GWA exceeds 1.0000 limit",
+			});
+		});
+
+		test("returns guaranteed when req > 3.0", () => {
+			expect(getTargetStatus(3.1, false, 12)).toEqual({
+				state: "guaranteed",
+				msg: "Guaranteed",
+				cls: "target-guaranteed",
+				hint: "Already secured with passing grades",
+			});
+		});
+
+		test("returns achievable for req in [1.0, 3.0]", () => {
+			expect(getTargetStatus(1.5, false, 18)).toEqual({
+				state: "achievable",
+				msg: "≤ 1.5000",
+				cls: "target-possible",
+				hint: "Requires ~1.50 across remaining 18 units",
+			});
 		});
 	});
 

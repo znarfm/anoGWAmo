@@ -1,5 +1,5 @@
 import { HONORS } from "./constants.js";
-import { isNonAcademic } from "./utils.js";
+import { buildSemKey, isNonAcademic } from "./utils.js";
 
 export function computeModeA(semesters) {
 	let pts = 0,
@@ -56,17 +56,8 @@ export function computeModeB(semesters) {
 	};
 }
 
-export function computeModeC(curriculum, userProjections = {}) {
-	let pts = 0,
-		units = 0;
-	let remainingUnits = 0;
-	let pPts = 0,
-		pUnits = 0;
-	let unprojectedUnits = 0;
-	const pendingBySem = {};
-	const pending = [];
+export function checkCurriculumDisqualifiers(curriculum) {
 	const disqualifiers = [];
-
 	curriculum.forEach((subj) => {
 		const gs = (subj.gradeRaw ?? "").trim().toLowerCase();
 		if (subj.grade === 5.0) {
@@ -84,20 +75,32 @@ export function computeModeC(curriculum, userProjections = {}) {
 				`Grade below 2.5 in ${subj.code} – ${subj.description}: ${subj.grade}`,
 			);
 		}
+	});
+	return disqualifiers;
+}
 
+export function computeModeC(curriculum, userProjections = {}) {
+	let pts = 0,
+		units = 0;
+	let remainingUnits = 0;
+	let pPts = 0,
+		pUnits = 0;
+	let unprojectedUnits = 0;
+	const pendingBySem = {};
+	const pending = [];
+	const disqualifiers = checkCurriculumDisqualifiers(curriculum);
+
+	curriculum.forEach((subj) => {
 		if (subj.isNonAcademic || subj.units === null) return;
 
 		if (subj.grade !== null && subj.grade <= 3.0) {
 			pts += subj.grade * subj.units;
 			units += subj.units;
-		} else if (subj.grade === null) {
+		} else if (subj.grade === null || (subj.grade > 3.0 && subj.grade < 5.0)) {
 			remainingUnits += subj.units;
 			pending.push(subj);
 
-			const cleanYear = subj.schoolYear?.endsWith("Year")
-				? subj.schoolYear
-				: `${subj.schoolYear}`;
-			const semKey = `${cleanYear} - ${subj.semester || "Unknown Sem"}`;
+			const semKey = buildSemKey(subj.schoolYear, subj.semester);
 
 			if (!pendingBySem[semKey])
 				pendingBySem[semKey] = { units: 0, subjects: [] };
@@ -115,8 +118,8 @@ export function computeModeC(curriculum, userProjections = {}) {
 			else if (globalProjGrade !== null && globalProjGrade !== "")
 				projGrade = globalProjGrade;
 
-			if (projGrade !== null) {
-				const p = parseFloat(projGrade);
+			const p = projGrade !== null ? parseFloat(projGrade) : Number.NaN;
+			if (!Number.isNaN(p)) {
 				pPts += p * subj.units;
 				pUnits += subj.units;
 			} else {
