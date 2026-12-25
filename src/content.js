@@ -1,8 +1,12 @@
 import extApi from "webextension-polyfill";
 import { checkDisqualifiers, prepareChartData } from "./core/compute.js";
-import { CURR_KEY, MODE_KEY, PROJ_KEY } from "./core/constants.js";
+import { CURR_KEY, MODE_KEY, MODES, PROJ_KEY } from "./core/constants.js";
 import { exportToPDF, renderChartToImage } from "./core/export.js";
-import { renderModeA, renderModeB, renderModeC } from "./core/renderers.js";
+import {
+	renderManualMode,
+	renderPlannerMode,
+	renderSiteGpaMode,
+} from "./core/renderers.js";
 import {
 	scrapeAll,
 	scrapeStudentInfo,
@@ -15,7 +19,7 @@ import GWAChart from "./gwa-chart.js";
 async function createPanel(semesters, studentInfo) {
 	const disqData = checkDisqualifiers(semesters);
 
-	let currentMode = "B";
+	let currentMode = MODES.SITE;
 	let curriculum = [];
 	let userProjections = {};
 
@@ -56,7 +60,7 @@ async function createPanel(semesters, studentInfo) {
 			chartInstance = null;
 		}
 
-		if (currentMode === "C") {
+		if (currentMode === MODES.PLANNER) {
 			container.hidden = true;
 			return;
 		}
@@ -105,7 +109,7 @@ async function createPanel(semesters, studentInfo) {
 		const oldBody = panel.querySelector(".pup-gwa-body");
 		const scrollTop = oldBody ? oldBody.scrollTop : 0;
 		const chartVisible =
-			currentMode !== "C" &&
+			currentMode !== MODES.PLANNER &&
 			prepareChartData(currentMode, semesters).length >= 2;
 
 		const rawHTML = `
@@ -114,9 +118,9 @@ async function createPanel(semesters, studentInfo) {
         <div class="pup-header-controls">
           <div class="pup-mode-switcher">
             <span class="pup-mode-indicator" aria-hidden="true"></span>
-            <button type="button" class="mode-btn ${currentMode === "C" ? "active" : ""}" data-mode="C">Planner</button>
-            <button type="button" class="mode-btn ${currentMode === "A" ? "active" : ""}" data-mode="A">Manual</button>
-            <button type="button" class="mode-btn ${currentMode === "B" ? "active" : ""}" data-mode="B">Site GPA</button>
+            <button type="button" class="mode-btn ${currentMode === MODES.PLANNER ? "active" : ""}" data-mode="${MODES.PLANNER}">Planner</button>
+            <button type="button" class="mode-btn ${currentMode === MODES.MANUAL ? "active" : ""}" data-mode="${MODES.MANUAL}">Manual</button>
+            <button type="button" class="mode-btn ${currentMode === MODES.SITE ? "active" : ""}" data-mode="${MODES.SITE}">Site GPA</button>
           </div>
           <button type="button" class="pup-export-btn" title="Export to PDF" aria-label="Export to PDF">${iconHTML("filedown")}</button>
           <a href="https://github.com/znarfm/anoGWAmo/issues/new?template=bug_report.yml" target="_blank" class="pup-header-icon-btn" title="Report a Bug / Issue" aria-label="Report a bug or issue">${iconHTML("bug")}</a>
@@ -125,7 +129,7 @@ async function createPanel(semesters, studentInfo) {
       </div>
       <div class="pup-gwa-body">
         <div id="pup-gwa-chart-wrapper"${chartVisible ? "" : " hidden"}></div>
-        ${currentMode === "C" ? renderModeC(curriculum, userProjections) : currentMode === "B" ? renderModeB(semesters, disqData) : renderModeA(semesters, disqData)}
+        ${currentMode === MODES.PLANNER ? renderPlannerMode(curriculum, userProjections) : currentMode === MODES.SITE ? renderSiteGpaMode(semesters, disqData) : renderManualMode(semesters, disqData)}
       </div>`;
 
 		const parser = new DOMParser();
@@ -270,7 +274,8 @@ async function createPanel(semesters, studentInfo) {
 			const wasDark = panel.classList.contains("pup-dark");
 			syncPanelTheme(panel);
 			const isDark = panel.classList.contains("pup-dark");
-			if (wasDark !== isDark && currentMode !== "C") renderChartData();
+			if (wasDark !== isDark && currentMode !== MODES.PLANNER)
+				renderChartData();
 		}, 100);
 	};
 

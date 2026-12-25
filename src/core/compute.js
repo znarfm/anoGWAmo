@@ -1,7 +1,7 @@
-import { HONORS } from "./constants.js";
-import { buildSemKey, isNonAcademic } from "./utils.js";
+import { HONORS, MODES } from "./constants.js";
+import { buildSemKey, isNonAcademic, normalizeMode } from "./utils.js";
 
-export function computeModeA(semesters) {
+export function computeManualGwa(semesters) {
 	let pts = 0,
 		units = 0;
 	const included = [],
@@ -25,7 +25,7 @@ export function computeModeA(semesters) {
 	};
 }
 
-export function computeModeB(semesters) {
+export function computeSiteGpa(semesters) {
 	let pts = 0,
 		units = 0;
 	const breakdown = [],
@@ -79,7 +79,7 @@ export function checkCurriculumDisqualifiers(curriculum) {
 	return disqualifiers;
 }
 
-export function computeModeC(curriculum, userProjections = {}) {
+export function computePlanner(curriculum, userProjections = {}) {
 	let pts = 0,
 		units = 0;
 	let remainingUnits = 0;
@@ -161,13 +161,14 @@ export function computeModeC(curriculum, userProjections = {}) {
 }
 
 export function prepareChartData(currentMode, semesters) {
+	const mode = normalizeMode(currentMode);
 	const chartData = [];
-	if (currentMode === "B") {
-		const { breakdown } = computeModeB(semesters);
+	if (mode === MODES.SITE) {
+		const { breakdown } = computeSiteGpa(semesters);
 		breakdown.forEach((b) => {
 			chartData.push({ semester: b.label, gwa: b.siteGpa });
 		});
-	} else if (currentMode === "A") {
+	} else if (mode === MODES.MANUAL) {
 		semesters.forEach((sem) => {
 			let semPts = 0,
 				semUnits = 0;

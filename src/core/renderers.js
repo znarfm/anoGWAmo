@@ -1,4 +1,4 @@
-import { computeModeA, computeModeB, computeModeC } from "./compute.js";
+import { computeManualGwa, computePlanner, computeSiteGpa } from "./compute.js";
 import { HONORS } from "./constants.js";
 import {
 	escapeHTML,
@@ -74,8 +74,8 @@ export function disqAndPendingHTML(disqualifiers, pending) {
 
 const NOTE_HTML = `<p class="pup-gwa-note">For reference only. Official GWA is determined by the PUP Registrar. Transfer students from outside the PUP system are not eligible for Latin Honors.</p>`;
 
-export function renderModeA(semesters, disqData) {
-	const { gwa, totalUnits, included, excluded } = computeModeA(semesters);
+export function renderManualMode(semesters, disqData) {
+	const { gwa, totalUnits, included, excluded } = computeManualGwa(semesters);
 	const { disqualifiers, pending } = disqData;
 	const isOngoing = pending.length > 0;
 	const honor = honorFor(gwa);
@@ -135,8 +135,8 @@ export function renderModeA(semesters, disqData) {
     ${NOTE_HTML}`;
 }
 
-export function renderModeB(semesters, disqData) {
-	const { gwa, totalUnits, breakdown, skipped } = computeModeB(semesters);
+export function renderSiteGpaMode(semesters, disqData) {
+	const { gwa, totalUnits, breakdown, skipped } = computeSiteGpa(semesters);
 	const { disqualifiers, pending } = disqData;
 	const isOngoing = pending.length > 0;
 	const honor = honorFor(gwa);
@@ -197,7 +197,7 @@ export function renderModeB(semesters, disqData) {
     ${NOTE_HTML}`;
 }
 
-export function renderModeC(curriculum, userProjections) {
+export function renderPlannerMode(curriculum, userProjections) {
 	if (!curriculum || curriculum.length === 0) {
 		return `
       <div class="pup-gwa-main pup-gwa-main-planner">
@@ -217,7 +217,7 @@ export function renderModeC(curriculum, userProjections) {
 		pendingBySem,
 		requiredAverages,
 		disqualifiers,
-	} = computeModeC(curriculum, userProjections);
+	} = computePlanner(curriculum, userProjections);
 	const currentHonor = honorFor(gwa);
 	const globalProj = userProjections.GLOBAL ?? "";
 

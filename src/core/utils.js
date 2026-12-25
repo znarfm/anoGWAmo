@@ -11,7 +11,7 @@ import listChecksSvg from "../../icons/ui/list-checks.svg" with { type: "text" }
 import calendarDaysSvg from "../../icons/ui/calendar-days.svg" with { type: "text" };
 import skipForwardSvg from "../../icons/ui/skip-forward.svg" with { type: "text" };
 import refreshSvg from "../../icons/ui/refresh.svg" with { type: "text" };
-import { HONORS, NON_ACADEMIC_PREFIXES } from "./constants.js";
+import { HONORS, MODES, NON_ACADEMIC_PREFIXES } from "./constants.js";
 
 export function isNonAcademic(code) {
 	const c = code.trim().toUpperCase();
@@ -26,7 +26,10 @@ export function parseGrade(raw) {
 }
 
 export function normalizeMode(mode) {
-	return mode === "A" || mode === "B" || mode === "C" ? mode : "B";
+	if (mode === MODES.MANUAL || mode === "A") return MODES.MANUAL;
+	if (mode === MODES.SITE || mode === "B") return MODES.SITE;
+	if (mode === MODES.PLANNER || mode === "C") return MODES.PLANNER;
+	return MODES.SITE;
 }
 
 export function buildSemKey(schoolYear, semester) {

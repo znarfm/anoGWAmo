@@ -2,13 +2,13 @@ import { describe, expect, test } from "bun:test";
 import {
 	checkCurriculumDisqualifiers,
 	checkDisqualifiers,
-	computeModeA,
-	computeModeB,
-	computeModeC,
+	computeManualGwa,
+	computePlanner,
+	computeSiteGpa,
 } from "./compute.js";
 
 describe("compute.js", () => {
-	describe("computeModeA", () => {
+	describe("computeManualGwa", () => {
 		test("computes manual GWA and partitions included/excluded subjects correctly", () => {
 			const semesters = [
 				{
@@ -65,7 +65,7 @@ describe("compute.js", () => {
 				},
 			];
 
-			const result = computeModeA(semesters);
+			const result = computeManualGwa(semesters);
 
 			// Academic graded units: 3 + 3 + 3 = 9 units
 			// Points: (1.0 * 3) + (1.5 * 3) + (1.25 * 3) = 3 + 4.5 + 3.75 = 11.25
@@ -88,7 +88,7 @@ describe("compute.js", () => {
 				},
 			];
 
-			const result = computeModeA(emptySems);
+			const result = computeManualGwa(emptySems);
 			expect(result.gwa).toBe(null);
 			expect(result.totalUnits).toBe(0);
 			expect(result.included.length).toBe(0);
@@ -96,7 +96,7 @@ describe("compute.js", () => {
 		});
 	});
 
-	describe("computeModeB", () => {
+	describe("computeSiteGpa", () => {
 		test("computes site GPA weighted by semester academic units", () => {
 			const semesters = [
 				{
@@ -117,7 +117,7 @@ describe("compute.js", () => {
 				},
 			];
 
-			const result = computeModeB(semesters);
+			const result = computeSiteGpa(semesters);
 
 			// Sem 1: 6 academic units * 1.25 = 7.5
 			// Sem 2: 6 academic units * 1.75 = 10.5
@@ -158,7 +158,7 @@ describe("compute.js", () => {
 				},
 			];
 
-			const result = computeModeB(semesters);
+			const result = computeSiteGpa(semesters);
 			expect(result.gwa).toBe(null);
 			expect(result.totalUnits).toBe(0);
 			expect(result.breakdown.length).toBe(0);
@@ -168,7 +168,7 @@ describe("compute.js", () => {
 		});
 	});
 
-	describe("computeModeC", () => {
+	describe("computePlanner", () => {
 		const curriculum = [
 			{
 				code: "COMP 20083",
@@ -223,7 +223,7 @@ describe("compute.js", () => {
 			// Projections: GLOBAL 1.25
 			// Projected points = 7.5 + (6 * 1.25) = 15.0 / 12 units = 1.25
 			const userProjections = { GLOBAL: "1.25" };
-			const result = computeModeC(curriculum, userProjections);
+			const result = computePlanner(curriculum, userProjections);
 
 			expect(result.gwa).toBe(1.25);
 			expect(result.projectedGwa).toBe(1.25);
@@ -243,7 +243,7 @@ describe("compute.js", () => {
 				[semKey]: "1.00",
 			};
 
-			const result = computeModeC(curriculum, userProjections);
+			const result = computePlanner(curriculum, userProjections);
 
 			// Completed: 6 units @ 1.25 (7.5 pts)
 			// Pending: 6 units @ 1.00 (6.0 pts)
@@ -254,7 +254,7 @@ describe("compute.js", () => {
 		});
 
 		test("handles unprojected units gracefully", () => {
-			const result = computeModeC(curriculum, {});
+			const result = computePlanner(curriculum, {});
 			// Completed: 6 units (7.5 pts), remaining: 6 units unprojected
 			// Projected GWA: 7.5 / 12 = 0.625 (no projection points added)
 			expect(result.gwa).toBe(1.25);
@@ -286,14 +286,14 @@ describe("compute.js", () => {
 				},
 			];
 
-			const result = computeModeC(disqualifiedCurriculum);
+			const result = computePlanner(disqualifiedCurriculum);
 			expect(result.hasDisqualifiers).toBe(true);
 			expect(result.disqualifiers.length).toBe(1);
 			expect(result.disqualifiers[0]).toContain("Failing grade (5.0)");
 		});
 
 		test("treats invalid projection string as unprojected without NaN", () => {
-			const result = computeModeC(curriculum, { GLOBAL: "not-a-number" });
+			const result = computePlanner(curriculum, { GLOBAL: "not-a-number" });
 			expect(Number.isNaN(result.projectedGwa)).toBe(false);
 			expect(result.pUnits).toBe(0);
 			expect(result.unprojectedUnits).toBe(6);
@@ -323,7 +323,7 @@ describe("compute.js", () => {
 				},
 			];
 
-			const result = computeModeC(conditionalCurriculum, { GLOBAL: "2.0" });
+			const result = computePlanner(conditionalCurriculum, { GLOBAL: "2.0" });
 			expect(result.totalUnits).toBe(3);
 			expect(result.remainingUnits).toBe(3);
 			expect(result.pending.length).toBe(1);

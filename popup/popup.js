@@ -1,10 +1,10 @@
 import extApi from "webextension-polyfill";
 import {
-	computeModeA,
-	computeModeB,
-	computeModeC,
+	computeManualGwa,
+	computePlanner,
+	computeSiteGpa,
 } from "../src/core/compute.js";
-import { CURR_KEY, MODE_KEY, PROJ_KEY } from "../src/core/constants.js";
+import { CURR_KEY, MODE_KEY, MODES, PROJ_KEY } from "../src/core/constants.js";
 import { exportToPDF, renderChartToImage } from "../src/core/export.js";
 import {
 	getHonorStatus,
@@ -68,25 +68,25 @@ async function render() {
 			.getElementById("tpl-dashboard")
 			.content.cloneNode(true);
 
-		let gwa, totalUnits, totalAcademicUnits, reqAverages, modeCData;
-		if (mode === "C") {
-			modeCData = computeModeC(curriculum, projections);
-			gwa = modeCData.projectedGwa;
-			totalUnits = modeCData.totalUnits;
-			totalAcademicUnits = modeCData.totalAcademicUnits;
-			reqAverages = modeCData.requiredAverages;
+		let gwa, totalUnits, totalAcademicUnits, reqAverages, plannerData;
+		if (mode === MODES.PLANNER) {
+			plannerData = computePlanner(curriculum, projections);
+			gwa = plannerData.projectedGwa;
+			totalUnits = plannerData.totalUnits;
+			totalAcademicUnits = plannerData.totalAcademicUnits;
+			reqAverages = plannerData.requiredAverages;
 		} else {
 			const res =
-				mode === "A"
-					? computeModeA(data.semesters)
-					: computeModeB(data.semesters);
+				mode === MODES.MANUAL
+					? computeManualGwa(data.semesters)
+					: computeSiteGpa(data.semesters);
 			gwa = res.gwa;
 			totalUnits = res.totalUnits;
 		}
 
 		const honor = honorFor(gwa);
 		const isOngoing =
-			mode !== "C" &&
+			mode !== MODES.PLANNER &&
 			data &&
 			data.disqData &&
 			data.disqData.pending &&
@@ -103,7 +103,7 @@ async function render() {
 			});
 		});
 
-		if (mode === "C") {
+		if (mode === MODES.PLANNER) {
 			const plTpl = document
 				.getElementById("tpl-planner")
 				.content.cloneNode(true);
@@ -112,8 +112,8 @@ async function render() {
 			plTpl.querySelector("#pl-gwa").style.color = honorColor(honor);
 			const plUnitsEl = plTpl.querySelector("#pl-units");
 			plUnitsEl.textContent = `${totalUnits} / ${totalAcademicUnits} acad units`;
-			if (modeCData?.unprojectedUnits > 0) {
-				const noteText = `${modeCData.unprojectedUnits} units missing projections (counted as 0).`;
+			if (plannerData?.unprojectedUnits > 0) {
+				const noteText = `${plannerData.unprojectedUnits} units missing projections (counted as 0).`;
 				plUnitsEl.title = noteText;
 				const unprojNote = document.createElement("p");
 				unprojNote.className = "muted-note";
@@ -137,7 +137,7 @@ async function render() {
 
 			const targetsGrid = plTpl.querySelector("#pl-targets");
 			const isDisqualified =
-				modeCData?.disqualifiers && modeCData.disqualifiers.length > 0;
+				plannerData?.disqualifiers && plannerData.disqualifiers.length > 0;
 			reqAverages.forEach((h) => {
 				const card = document.createElement("div");
 				card.className = "pl-target-card";
@@ -146,7 +146,7 @@ async function render() {
 				const { msg, cls, hint } = getTargetStatus(
 					h.req,
 					isDisqualified,
-					modeCData?.remainingUnits ?? 0,
+					plannerData?.remainingUnits ?? 0,
 				);
 				card.classList.add(cls);
 				card.title = hint;
@@ -169,8 +169,8 @@ async function render() {
 			});
 
 			const plList = plTpl.querySelector("#pl-list");
-			if (plList && modeCData) {
-				const { pending, pendingBySem } = modeCData;
+			if (plList && plannerData) {
+				const { pending, pendingBySem } = plannerData;
 				if (pending && pending.length > 0) {
 					Object.entries(pendingBySem).forEach(([semKey, semData]) => {
 						const semCard = document.createElement("div");

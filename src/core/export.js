@@ -2,11 +2,12 @@ import extApi from "webextension-polyfill";
 import {
 	checkCurriculumDisqualifiers,
 	checkDisqualifiers,
-	computeModeA,
-	computeModeB,
-	computeModeC,
+	computeManualGwa,
+	computePlanner,
+	computeSiteGpa,
 	prepareChartData,
 } from "./compute.js";
+import { MODES } from "./constants.js";
 import {
 	buildSemKey,
 	escapeHTML,
@@ -21,7 +22,7 @@ const REPORT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 export function renderChartToImage(GWAChartClass, currentMode, semesters) {
 	const mode = normalizeMode(currentMode);
-	if (mode === "C" || !semesters || semesters.length === 0) return "";
+	if (mode === MODES.PLANNER || !semesters || semesters.length === 0) return "";
 
 	const container = document.createElement("div");
 	container.style.cssText =
@@ -427,26 +428,26 @@ export function generateReportHTML({
 	let unitsVal = 0;
 	let completedUnits = 0;
 	let remainingUnits = 0;
-	let modeCData = null;
+	let plannerData = null;
 
-	if (mode === "A") {
-		const res = computeModeA(semesters);
+	if (mode === MODES.MANUAL) {
+		const res = computeManualGwa(semesters);
 		gwaVal = res.gwa;
 		unitsVal = res.totalUnits;
-	} else if (mode === "B") {
-		const res = computeModeB(semesters);
+	} else if (mode === MODES.SITE) {
+		const res = computeSiteGpa(semesters);
 		gwaVal = res.gwa;
 		unitsVal = res.totalUnits;
-	} else if (mode === "C") {
-		modeCData = computeModeC(curriculum, userProjections);
-		gwaVal = modeCData.projectedGwa;
-		completedUnits = modeCData.totalUnits;
-		remainingUnits = modeCData.remainingUnits;
-		unitsVal = modeCData.totalAcademicUnits;
+	} else if (mode === MODES.PLANNER) {
+		plannerData = computePlanner(curriculum, userProjections);
+		gwaVal = plannerData.projectedGwa;
+		completedUnits = plannerData.totalUnits;
+		remainingUnits = plannerData.remainingUnits;
+		unitsVal = plannerData.totalAcademicUnits;
 	}
 
 	let disqualifiers = [];
-	if (mode === "C") {
+	if (mode === MODES.PLANNER) {
 		disqualifiers = checkCurriculumDisqualifiers(curriculum);
 	} else if (semesters && semesters.length > 0) {
 		const res = checkDisqualifiers(semesters);
@@ -469,7 +470,9 @@ export function generateReportHTML({
 		honorStatus.state === "honor_projected"
 	) {
 		badgeMsg =
-			mode === "C" ? `Projected: ${honorStatus.honor}` : honorStatus.honor;
+			mode === MODES.PLANNER
+				? `Projected: ${honorStatus.honor}`
+				: honorStatus.honor;
 		badgeClass = "status-honor";
 	} else {
 		badgeMsg =
@@ -479,7 +482,8 @@ export function generateReportHTML({
 		badgeClass = "status-none";
 	}
 
-	const title = mode === "C" ? "Projected Academic Plan" : "Academic Record";
+	const title =
+		mode === MODES.PLANNER ? "Projected Academic Plan" : "Academic Record";
 	const nameStr = studentInfo?.name
 		? `${studentInfo.name} ${studentInfo.id ? `(${studentInfo.id})` : ""}`
 		: "Anonymous Student";
@@ -498,10 +502,10 @@ export function generateReportHTML({
 	}
 
 	let targetsHTML = "";
-	if (mode === "C" && modeCData && remainingUnits > 0) {
+	if (mode === MODES.PLANNER && plannerData && remainingUnits > 0) {
 		targetsHTML = `
             <div class="planner-targets">
-                ${modeCData.requiredAverages
+                ${plannerData.requiredAverages
 									.map((h) => {
 										const status = getTargetStatus(
 											h.req,
@@ -537,7 +541,7 @@ export function generateReportHTML({
 	}
 
 	let tableHTML = "";
-	if (mode === "C") {
+	if (mode === MODES.PLANNER) {
 		tableHTML = `
             <table class="report-table planner-table">
                 <thead>
@@ -641,19 +645,19 @@ export function generateReportHTML({
                 </div>
                 <div class="report-meta">
                     <p class="student-info">${escapeHTML(nameStr)}</p>
-                    <p class="mode-line">Calculation Mode: ${mode === "C" ? "Planner" : mode === "A" ? "Manual" : "Site GPA"}</p>
+                    <p class="mode-line">Calculation Mode: ${mode === MODES.PLANNER ? "Planner" : mode === MODES.MANUAL ? "Manual" : "Site GPA"}</p>
                 </div>
             </header>
             <div class="summary">
                 <div class="summary-card">
-                    <div class="summary-label">${mode === "C" ? "Projected Final GWA" : "Cumulative GWA"}</div>
+                    <div class="summary-label">${mode === MODES.PLANNER ? "Projected Final GWA" : "Cumulative GWA"}</div>
                     <div class="summary-value">${gwaFormatted}</div>
                     <div class="status-badge ${badgeClass}">${escapeHTML(badgeMsg)}</div>
                 </div>
                 <div class="summary-card">
                     <div class="summary-label">Academic Units</div>
                     <div class="summary-value units">${unitsVal}</div>
-                    <div class="summary-sub">${mode === "C" ? `${completedUnits} completed · ${remainingUnits} remaining` : "Total computed"}</div>
+                    <div class="summary-sub">${mode === MODES.PLANNER ? `${completedUnits} completed · ${remainingUnits} remaining` : "Total computed"}</div>
                 </div>
             </div>
             ${disqAlertHTML}

@@ -59,13 +59,16 @@ describe("utils.js", () => {
 	});
 
 	describe("normalizeMode", () => {
-		test("accepts valid modes and defaults others to B", () => {
-			expect(normalizeMode("A")).toBe("A");
-			expect(normalizeMode("B")).toBe("B");
-			expect(normalizeMode("C")).toBe("C");
-			expect(normalizeMode(null)).toBe("B");
-			expect(normalizeMode(undefined)).toBe("B");
-			expect(normalizeMode("X")).toBe("B");
+		test("accepts new modes, maps legacy A/B/C, and defaults others to site", () => {
+			expect(normalizeMode("manual")).toBe("manual");
+			expect(normalizeMode("site")).toBe("site");
+			expect(normalizeMode("planner")).toBe("planner");
+			expect(normalizeMode("A")).toBe("manual");
+			expect(normalizeMode("B")).toBe("site");
+			expect(normalizeMode("C")).toBe("planner");
+			expect(normalizeMode(null)).toBe("site");
+			expect(normalizeMode(undefined)).toBe("site");
+			expect(normalizeMode("X")).toBe("site");
 		});
 	});
 
@@ -218,23 +221,36 @@ describe("utils.js", () => {
 			},
 		];
 
-		test("prepares data correctly for Mode B (Site GPA)", () => {
-			const data = prepareChartData("B", semesters);
+		test("prepares data correctly for site mode (Site GPA)", () => {
+			const data = prepareChartData("site", semesters);
 			expect(data).toEqual([
 				{ semester: "First Semester 2023-2024", gwa: 1.25 },
 				{ semester: "Second Semester 2023-2024", gwa: 1.5 },
 			]);
 		});
 
-		test("prepares data correctly for Mode A (Manual)", () => {
-			const data = prepareChartData("A", semesters);
+		test("prepares data correctly for manual mode (Manual)", () => {
+			const data = prepareChartData("manual", semesters);
 			expect(data).toEqual([
 				{ semester: "First Semester 2023-2024", gwa: 1.25 },
 				{ semester: "Second Semester 2023-2024", gwa: 1.5 },
 			]);
 		});
 
-		test("handles semesters with no academic units in Mode A", () => {
+		test("returns empty array for planner mode and supports legacy A/B/C", () => {
+			expect(prepareChartData("planner", semesters)).toEqual([]);
+			expect(prepareChartData("C", semesters)).toEqual([]);
+			expect(prepareChartData("B", semesters)).toEqual([
+				{ semester: "First Semester 2023-2024", gwa: 1.25 },
+				{ semester: "Second Semester 2023-2024", gwa: 1.5 },
+			]);
+			expect(prepareChartData("A", semesters)).toEqual([
+				{ semester: "First Semester 2023-2024", gwa: 1.25 },
+				{ semester: "Second Semester 2023-2024", gwa: 1.5 },
+			]);
+		});
+
+		test("handles semesters with no academic units in manual mode", () => {
 			const emptySems = [
 				{
 					label: "Empty",
@@ -243,7 +259,7 @@ describe("utils.js", () => {
 					],
 				},
 			];
-			const data = prepareChartData("A", emptySems);
+			const data = prepareChartData("manual", emptySems);
 			expect(data).toEqual([]);
 		});
 
@@ -254,7 +270,7 @@ describe("utils.js", () => {
 					subjects: [{ code: "PATHFIT 1", grade: 1.0, units: 2 }],
 				},
 			];
-			const data = prepareChartData("A", sems);
+			const data = prepareChartData("manual", sems);
 			expect(data).toEqual([]);
 		});
 	});
