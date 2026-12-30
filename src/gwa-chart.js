@@ -72,6 +72,8 @@ export default class GWAChart {
 	}
 
 	handleResize() {
+		this.hoverIndex = -1;
+		this.tooltip.classList.remove("visible");
 		if (this.data.length > 0) {
 			this.renderChart(this.data);
 		}
@@ -82,7 +84,6 @@ export default class GWAChart {
 
 		const rect = this.canvas.getBoundingClientRect();
 		const x = e.clientX - rect.left;
-		const y = e.clientY - rect.top;
 
 		// Find closest point (X-axis distance)
 		let closestIdx = -1;

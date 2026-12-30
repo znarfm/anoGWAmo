@@ -1,8 +1,15 @@
-import { computeModeA, computeModeB, computeModeC } from "./compute.js";
-import { HONORS } from "./constants.js";
-import { escapeHTML, honorColor, honorFor, iconHTML } from "./utils.js";
+import { computeManualGwa, computePlanner, computeSiteGpa } from "./compute.js";
+import { GRADE_OPTIONS, HONORS } from "./constants.js";
+import {
+	escapeHTML,
+	getHonorStatus,
+	getTargetStatus,
+	honorColor,
+	honorFor,
+	iconHTML,
+} from "./utils.js";
 
-export function honorsTableHTML(gwa) {
+function honorsTableHTML(gwa) {
 	return `<table class="pup-honors-table-inner">
     <thead><tr><th>Honor</th><th>GWA Range</th><th>Status</th></tr></thead>
     <tbody>${HONORS.map((h) => {
@@ -16,31 +23,36 @@ export function honorsTableHTML(gwa) {
   </table>`;
 }
 
-export function statusBadgeHTML(gwa, disqualifiers, isOngoing) {
-	const honor = honorFor(gwa);
+function statusBadgeHTML(gwa, disqualifiers, isOngoing) {
+	const { state, honor } = getHonorStatus(gwa, disqualifiers, isOngoing);
 	let icon, msg, cls;
-	if (disqualifiers.length > 0) {
+	if (state === "disqualified") {
 		icon = iconHTML("circle-exclamation");
 		msg = "Disqualified from Latin Honors";
 		cls = "status-disqualified";
-	} else if (!honor) {
+	} else if (state === "no_grades") {
+		icon = iconHTML("circle-minus");
+		msg = "No grades available yet";
+		cls = "status-none";
+	} else if (state === "no_honor") {
 		icon = iconHTML("circle-minus");
 		msg =
-			gwa !== null
-				? gwa > 1.6
-					? `GWA ${gwa.toFixed(4)} – No Latin Honor bracket`
-					: "Below Cum Laude threshold"
-				: "No grades available yet";
+			gwa > 1.6
+				? `GWA ${gwa.toFixed(4)} – No Latin Honor bracket`
+				: "Below Cum Laude threshold";
 		cls = "status-none";
 	} else {
 		icon = iconHTML("check");
-		msg = isOngoing ? `Projected: ${honor} (some grades still pending)` : honor;
+		msg =
+			state === "honor_projected"
+				? `Projected: ${honor} (some grades still pending)`
+				: honor;
 		cls = "status-honor";
 	}
 	return `<div class="pup-status ${cls}"><span class="status-icon" aria-hidden="true">${icon}</span>${escapeHTML(msg)}</div>`;
 }
 
-export function disqAndPendingHTML(disqualifiers, pending) {
+function disqAndPendingHTML(disqualifiers, pending) {
 	const dq =
 		disqualifiers.length > 0
 			? `<ul class="pup-disq-list">${disqualifiers.map((d) => `<li>${iconHTML("circle-exclamation")} ${escapeHTML(d)}</li>`).join("")}</ul>`
@@ -62,8 +74,8 @@ export function disqAndPendingHTML(disqualifiers, pending) {
 
 const NOTE_HTML = `<p class="pup-gwa-note">For reference only. Official GWA is determined by the PUP Registrar. Transfer students from outside the PUP system are not eligible for Latin Honors.</p>`;
 
-export function renderModeA(semesters, disqData) {
-	const { gwa, totalUnits, included, excluded } = computeModeA(semesters);
+export function renderManualMode(semesters, disqData) {
+	const { gwa, totalUnits, included, excluded } = computeManualGwa(semesters);
 	const { disqualifiers, pending } = disqData;
 	const isOngoing = pending.length > 0;
 	const honor = honorFor(gwa);
@@ -123,8 +135,8 @@ export function renderModeA(semesters, disqData) {
     ${NOTE_HTML}`;
 }
 
-export function renderModeB(semesters, disqData) {
-	const { gwa, totalUnits, breakdown, skipped } = computeModeB(semesters);
+export function renderSiteGpaMode(semesters, disqData) {
+	const { gwa, totalUnits, breakdown, skipped } = computeSiteGpa(semesters);
 	const { disqualifiers, pending } = disqData;
 	const isOngoing = pending.length > 0;
 	const honor = honorFor(gwa);
@@ -185,7 +197,7 @@ export function renderModeB(semesters, disqData) {
     ${NOTE_HTML}`;
 }
 
-export function renderModeC(curriculum, userProjections) {
+export function renderPlannerMode(curriculum, userProjections) {
 	if (!curriculum || curriculum.length === 0) {
 		return `
       <div class="pup-gwa-main pup-gwa-main-planner">
@@ -200,13 +212,12 @@ export function renderModeC(curriculum, userProjections) {
 		totalUnits,
 		totalAcademicUnits,
 		remainingUnits,
-		pUnits,
 		unprojectedUnits,
 		pending,
 		pendingBySem,
 		requiredAverages,
 		disqualifiers,
-	} = computeModeC(curriculum, userProjections);
+	} = computePlanner(curriculum, userProjections);
 	const currentHonor = honorFor(gwa);
 	const globalProj = userProjections.GLOBAL ?? "";
 
@@ -217,26 +228,11 @@ export function renderModeC(curriculum, userProjections) {
       <div class="pup-targets-grid">
         ${requiredAverages
 					.map((h) => {
-						let msg = "";
-						let cls = "";
-						let hint = "";
-						if (disqualifiers && disqualifiers.length > 0) {
-							msg = "Disqualified";
-							cls = "target-impossible";
-							hint = "Disqualified from Latin Honors (PUP criteria)";
-						} else if (h.req < 1.0) {
-							msg = "Impossible";
-							cls = "target-impossible";
-							hint = "Target GWA exceeds 1.0000 limit";
-						} else if (h.req > 3.0) {
-							msg = "Guaranteed";
-							cls = "target-guaranteed";
-							hint = "Already secured with passing grades";
-						} else {
-							msg = `≤ ${h.req.toFixed(4)}`;
-							cls = "target-possible";
-							hint = `Requires ~${h.req.toFixed(2)} across remaining ${remainingUnits} units`;
-						}
+						const { msg, cls, hint } = getTargetStatus(
+							h.req,
+							disqualifiers?.length > 0,
+							remainingUnits,
+						);
 
 						return `<div class="pup-target-card ${cls}" style="--target-color: ${h.color}" title="${escapeHTML(hint)}">
             <div class="pup-target-label"><span class="pup-target-swatch" aria-hidden="true"></span>${escapeHTML(h.label)}</div>
@@ -261,7 +257,7 @@ export function renderModeC(curriculum, userProjections) {
 			projectedGwa !== null ? honorColor(pHonorVal) : "var(--pup-text-muted)";
 
 		let subtext = "";
-		if (unprojectedUnits > 0 && pUnits > 0) {
+		if (unprojectedUnits > 0) {
 			subtext = `<div class="pup-sim-warning">${unprojectedUnits} units still missing projections (counted as 0 contribution).</div>`;
 		}
 
@@ -271,12 +267,10 @@ export function renderModeC(curriculum, userProjections) {
           Set a master baseline target:
           <select id="pup-global-proj" class="pup-grade-select" data-code="GLOBAL">
             <option value="">--</option>
-            ${[1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]
-							.map(
-								(v) =>
-									`<option value="${v.toFixed(2)}" ${parseFloat(globalProj) === v ? "selected" : ""}>${v.toFixed(2)}</option>`,
-							)
-							.join("")}
+            ${GRADE_OPTIONS.map(
+							(v) =>
+								`<option value="${v.toFixed(2)}" ${parseFloat(globalProj) === v ? "selected" : ""}>${v.toFixed(2)}</option>`,
+						).join("")}
           </select>
         </label>
         <div class="pup-simulator-result" style="color: ${resultColor}">
@@ -314,12 +308,10 @@ export function renderModeC(curriculum, userProjections) {
             Average Target:
             <select class="pup-grade-select pup-grade-select-sm" data-code="${escapedSemKey}">
               <option value="">${globalProj ? `(Global ${parseFloat(globalProj).toFixed(2)})` : "--"}</option>
-              ${[1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]
-								.map(
-									(v) =>
-										`<option value="${v.toFixed(2)}" ${parseFloat(proj) === v ? "selected" : ""}>${v.toFixed(2)}</option>`,
-								)
-								.join("")}
+              ${GRADE_OPTIONS.map(
+								(v) =>
+									`<option value="${v.toFixed(2)}" ${parseFloat(proj) === v ? "selected" : ""}>${v.toFixed(2)}</option>`,
+							).join("")}
             </select>
           </div>
         </div>

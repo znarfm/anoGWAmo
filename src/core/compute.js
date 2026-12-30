@@ -1,7 +1,7 @@
-import { HONORS } from "./constants.js";
-import { isNonAcademic } from "./utils.js";
+import { HONORS, MODES } from "./constants.js";
+import { buildSemKey, isNonAcademic, normalizeMode } from "./utils.js";
 
-export function computeModeA(semesters) {
+export function computeManualGwa(semesters) {
 	let pts = 0,
 		units = 0;
 	const included = [],
@@ -25,7 +25,7 @@ export function computeModeA(semesters) {
 	};
 }
 
-export function computeModeB(semesters) {
+export function computeSiteGpa(semesters) {
 	let pts = 0,
 		units = 0;
 	const breakdown = [],
@@ -56,17 +56,8 @@ export function computeModeB(semesters) {
 	};
 }
 
-export function computeModeC(curriculum, userProjections = {}) {
-	let pts = 0,
-		units = 0;
-	let remainingUnits = 0;
-	let pPts = 0,
-		pUnits = 0;
-	let unprojectedUnits = 0;
-	const pendingBySem = {};
-	const pending = [];
+export function checkCurriculumDisqualifiers(curriculum) {
 	const disqualifiers = [];
-
 	curriculum.forEach((subj) => {
 		const gs = (subj.gradeRaw ?? "").trim().toLowerCase();
 		if (subj.grade === 5.0) {
@@ -84,20 +75,32 @@ export function computeModeC(curriculum, userProjections = {}) {
 				`Grade below 2.5 in ${subj.code} – ${subj.description}: ${subj.grade}`,
 			);
 		}
+	});
+	return disqualifiers;
+}
 
+export function computePlanner(curriculum, userProjections = {}) {
+	let pts = 0,
+		units = 0;
+	let remainingUnits = 0;
+	let pPts = 0,
+		pUnits = 0;
+	let unprojectedUnits = 0;
+	const pendingBySem = {};
+	const pending = [];
+	const disqualifiers = checkCurriculumDisqualifiers(curriculum);
+
+	curriculum.forEach((subj) => {
 		if (subj.isNonAcademic || subj.units === null) return;
 
 		if (subj.grade !== null && subj.grade <= 3.0) {
 			pts += subj.grade * subj.units;
 			units += subj.units;
-		} else if (subj.grade === null) {
+		} else if (subj.grade === null || (subj.grade > 3.0 && subj.grade < 5.0)) {
 			remainingUnits += subj.units;
 			pending.push(subj);
 
-			const cleanYear = subj.schoolYear?.endsWith("Year")
-				? subj.schoolYear
-				: `${subj.schoolYear}`;
-			const semKey = `${cleanYear} - ${subj.semester || "Unknown Sem"}`;
+			const semKey = buildSemKey(subj.schoolYear, subj.semester);
 
 			if (!pendingBySem[semKey])
 				pendingBySem[semKey] = { units: 0, subjects: [] };
@@ -115,8 +118,8 @@ export function computeModeC(curriculum, userProjections = {}) {
 			else if (globalProjGrade !== null && globalProjGrade !== "")
 				projGrade = globalProjGrade;
 
-			if (projGrade !== null) {
-				const p = parseFloat(projGrade);
+			const p = projGrade !== null ? parseFloat(projGrade) : Number.NaN;
+			if (!Number.isNaN(p)) {
 				pPts += p * subj.units;
 				pUnits += subj.units;
 			} else {
@@ -158,13 +161,14 @@ export function computeModeC(curriculum, userProjections = {}) {
 }
 
 export function prepareChartData(currentMode, semesters) {
+	const mode = normalizeMode(currentMode);
 	const chartData = [];
-	if (currentMode === "B") {
-		const { breakdown } = computeModeB(semesters);
+	if (mode === MODES.SITE) {
+		const { breakdown } = computeSiteGpa(semesters);
 		breakdown.forEach((b) => {
 			chartData.push({ semester: b.label, gwa: b.siteGpa });
 		});
-	} else if (currentMode === "A") {
+	} else if (mode === MODES.MANUAL) {
 		semesters.forEach((sem) => {
 			let semPts = 0,
 				semUnits = 0;
